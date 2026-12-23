@@ -148,3 +148,164 @@ Dúvidas: Sentry, VPS e scheduler continuam descartados, mas a justificativa ant
 - **O que afirmou:** que uma mensagem de Thiago era das 09:53 de 2024-03-12. É das 09:52.
 - **Como apareceu:** o script reprovou, já com a conferência de autor e horário que a revisão pediu.
 - **Correção:** horário corrigido.
+
+## T2: segunda opinião do plugin (2026-12-22)
+
+### O que foi feito
+
+1. Clone isolado no commit base, `683762f`, com o histórico completo e a pasta `contexto/`, mas sem `docs/adrs/processo/`. Se o plugin lesse a nossa lista, deixaria de ser uma segunda opinião.
+2. `/adr-map` no clone, com `contexto/` como contexto: 10 módulos.
+3. `/adr-identify` nos 10 módulos, um agente por módulo, em paralelo: 24 sugestões.
+4. Conferência automática de hashes, datas, caminhos e texto das citações dos 25 arquivos gerados (sem o canal nem o horário de cada mensagem), e leitura das fontes para cada sugestão fora da lista.
+
+A saída está em [mapeamento/](mapeamento/potential-adrs-index.md), sem correções. Só o índice foi montado à parte.
+
+### Prompts
+
+```text
+/adr-map --project-dir=<clone> --context-dir=<clone>/contexto --output-dir=<clone>/docs/adrs/processo/mapeamento
+```
+
+```text
+/adr-identify TENANT PRIVACY NOTIF AUTH API FILES INFRA AGENDA DATA WEB
+  --output-dir=<clone>/docs/adrs/processo/mapeamento
+```
+
+Instruções que a IA acrescentou ao pedido de cada agente do `/adr-identify`:
+
+```text
+Work only inside it: read nothing outside it [...] The root README.md at HEAD is a course assignment,
+not system documentation: do not use it. Use the full git history (the project starts in 2019) and
+contexto/, and consider decisions later reversed or replaced as well as those visible at HEAD.
+```
+
+O `/adr-map` rodou antes dessa ressalva e leu o enunciado. Ele mesmo avisou e usou o README do sistema na versão de `dafd64b`.
+
+Regras que acrescentei durante a tarefa:
+
+```text
+Um detalhe para as próximas PRs: utilize a skill /pr
+```
+
+```text
+Outro ponto, antes de fechar uma issue, confira cada critério de aceite e só feche se todos forem
+atendidos e marcados.
+```
+
+A segunda veio porque o merge da T1 fechou a issue #2 com as caixas desmarcadas. Os sete critérios foram conferidos depois, e a prova de cada um está num comentário da issue.
+
+### Comparação com a lista aprovada
+
+O plugin chegou a 13 das 14 decisões. Cada sugestão tem um destino:
+
+| Módulo | Sugestão do plugin | Nota | Destino |
+|---|---|---|---|
+| DATA | PostgreSQL | 145 | Já coberta: 001 |
+| WEB | Monólito Laravel com Blade | 150 | Já coberta: 002 |
+| TENANT | Um schema por clínica | 135 | Já coberta: 003 |
+| NOTIF | Fila no Redis com worker | 125 | Já coberta: 004 |
+| NOTIF | SMS via Twilio | 95 | Já coberta: 005 |
+| API | REST com versão na URL | 120 | Já coberta: 007 |
+| AUTH | Token opaco do Sanctum | 125 | Já coberta: 008 |
+| INFRA | Migração da VPS para a AWS | 140 | Já coberta: 009 |
+| FILES | Anexos no S3 com URL temporária | 115 | Já coberta: 010 |
+| AUTH | Sessões do painel no Redis | 95 | Já coberta: 011 |
+| PRIVACY | Criptografia de campo e hash do CPF | 130 | Já coberta: 012 |
+| TENANT | Schema único com `tenant_id` | 150 | Já coberta: 013 |
+| NOTIF | WhatsApp com SMS de fallback | 120 | Já coberta: 014 |
+| INFRA | Aplicação sem estado local | 130 | Já coberta: 009, 010 e 011. O plugin junta numa regra o que a conversa de 2021-08-10 decidiu em duas partes. Nenhum rastro enuncia a regra geral |
+| WEB | Busca sem motor dedicado | 95 | Já descartada: Meilisearch |
+| DATA | Busca sem motor dedicado | 95 | Já descartada: Meilisearch (repetida) |
+| INFRA | Sentry | 115 | Já descartada |
+| AGENDA | Horários livres calculados sob demanda | 120 | Já descartada: serviço `Disponibilidade`, com a justificativa ampliada para o cálculo sob demanda |
+| AGENDA | Lock no profissional contra conflito de horário | 115 | Novo descarte |
+| API | Trava contra agendamento duplo | 95 | Novo descarte (repetida) |
+| AGENDA | Horários em hora local da clínica | 130 | Novo descarte |
+| DATA | Horários em hora local, sem fuso | 125 | Novo descarte (repetida) |
+| DATA | Eloquent como acesso a dados | 140 | Novo descarte |
+| INFRA | Docker Compose com a mesma imagem | 95 | Novo descarte |
+
+A decisão que o plugin não separou foi a 006, a interface `CanalLembrete`. Ele a pôs dentro da ADR do WhatsApp. Ela continua à parte: foi combinada em `contexto/slack/arquitetura.md` em 2020-03-10, três anos antes do WhatsApp, e a 005 e a 014 dependem dela.
+
+Resultado: as 14 ADRs não mudam, e os descartados passam de 11 para 15. Aprovei a mudança depois da revisão, incluindo a hora local. A justificativa de cada um está na [base de evidências](evidencias.md#candidatos-descartados).
+
+O caso mais próximo de virar ADR é o da hora local: passa em evidente e em estável, e fica fora por estrutural. É a mudança mais discutível da lista.
+
+### O que a comparação acrescentou à base
+
+- **007:** `5da94bb` tirou campos da resposta da v1, e `1cd87ff` passou a paginar a lista, embora a conversa dissesse que o contrato não podia quebrar.
+- **008:** o combinado era um token por dispositivo, e o código cria um a cada login sem apagar o anterior.
+- **013:** a ata pede que o teste de isolamento cubra jobs, e nenhum teste do HEAD faz isso. O escopo por clínica também não filtra nada no job e nos comandos.
+- **Candidatos a risco no HLD, para decidir na T8:** o painel grava agendamento sem a trava que a API usa; voltar um agendamento cancelado para agendado não confere conflito; os feriados móveis de `config/feriados.php` param em 2020; o aceite de WhatsApp só é gravado no cadastro do paciente, sem tela para mudar depois; sem as variáveis de ambiente, os canais usam o driver `log`, que grava telefone e mensagem e deixa o lembrete como enviado; não há tela nem comando para criar clínica, disponibilidade ou bloqueio.
+
+### Erros do plugin
+
+#### Descreveu como atual uma configuração já desfeita
+
+- **O que afirmou:** no [mapeamento](mapeamento/mapping.md), que o `TrustProxies` “confia em qualquer proxy (`69b2887`)”.
+- **Como apareceu:** é o mesmo engano que a revisão da T1 pegou, então foi conferido primeiro. O agente de INFRA também o apontou.
+- **Evidência:** em `app/Http/Middleware/TrustProxies.php`, no HEAD, `$proxies` não tem valor desde `40d1dc9`.
+- **Consequência:** os agentes de AUTH e API repetiram a afirmação na resposta final, que não ficou guardada. Os arquivos deles não a trazem.
+
+#### Deu notas diferentes à mesma decisão
+
+- **O que fez:** a trava contra conflito recebeu 115 em AGENDA (prioridade alta) e 95 em API (média). A hora local recebeu 130 em AGENDA e 125 em DATA.
+- **Como apareceu:** na comparação das 24 sugestões lado a lado.
+- **Evidência:** fora das categorias fixas, a soma chega no máximo a 75, justamente a nota de corte. O plugin permite partir de 70 a 75 quando o item é infraestrutura crítica do negócio, a critério do agente. Os agentes aplicaram essa base a uma trava e a uma convenção de horário. Os arquivos de API e de DATA dizem que, sem ela, os dois ficariam abaixo do corte.
+- **Correção:** a nota não foi usada como critério. Cada destino saiu dos 3 Es e das fontes.
+
+#### Tratou uso como decisão
+
+- **O que fez:** marcou Eloquent e Sentry como prioridade alta por pertencerem a uma categoria fixa (ORM, serviço externo).
+- **Como apareceu:** na busca pelo motivo. Nenhum rastro discute a escolha de um ou de outro, e os próprios arquivos do plugin dizem isso.
+- **Correção:** os dois ficam entre os descartados, com o que o código mostra.
+
+#### Citou o canal errado
+
+- **O que afirmou:** que o motivo para não ficar só no SMS está no “Slack #arquitetura, 2023-09-12”. O descarte dos BSPs remete à mesma fonte.
+- **Como apareceu:** o revisor abriu os dois canais. A conferência automática comparava só o texto.
+- **Evidência:** as mensagens são de `contexto/slack/geral.md`, 2023-09-12 10:18 e 10:24. O outro canal não tem mensagem nesse dia.
+- **Correção:** a base de evidências já citava o canal certo, e é dela que a 014 vai sair.
+
+### Revisão por subagente sem contexto
+
+O revisor recebeu a issue, os arquivos e o repositório. Prompt, resumido:
+
+```text
+Você é o revisor independente de uma entrega. Não participou dela e não há conclusões prévias a
+confirmar. [...]
+2. Comparação no diário: confira se as 24 sugestões do plugin estão todas na tabela [...] Para cada um
+dos descartes [...], julgue pela regra dos 3 Es se deveria ser ADR, e diga com franqueza se discorda.
+3. Procure decisões ou achados relevantes nos arquivos do plugin que a comparação deixou de aproveitar.
+```
+
+Ele não mudaria nenhuma das 14 ADRs e concorda com os quatro descartes novos. Trouxe 7 apontamentos, um detalhe e 4 dúvidas. Conferi cada um nas fontes, e todos procediam.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | Regra de pontuação do plugin descrita errado | Corrigido. Ver o erro da IA abaixo |
+| 2 | Faltava um erro do plugin, o canal trocado | Acrescentado |
+| 3 | Afirmação sobre AUTH e API sem prova no repositório | Corrigido: diz onde apareceu |
+| 4 | Docker Compose sem o commit que cria a imagem única | `40d1dc9` acrescentado |
+| 5 | Hora local reduzida a configuração do Laravel | Justificativa refeita, com o fuso por clínica e a API |
+| 6 | O descarte de `Disponibilidade` não respondia ao cálculo sob demanda | Ampliado |
+| 7 | Achados do plugin sem aproveitamento | 007, 008 e 013 completadas; os demais viraram candidatos a risco. Papéis sem verificação e Redis concentrado já estavam na lista aprovada da T8 |
+| Detalhe | O teste do escopo no model fica em outro arquivo | Corrigido |
+
+Dúvidas: o descarte da hora local agora admite que ela passa em dois dos três Es. Os descartes novos se apoiam só nos 3 Es, e não na falta de discussão, que pediria `Needs Input`. O do Meilisearch responde também a “manter a busca no PostgreSQL”. A interface `CanalLembrete` saiu dos erros do plugin, porque ele justifica a junção: é diferença de critério.
+
+### Erros da IA
+
+#### Descreveu mal a regra do plugin
+
+- **O que afirmou:** que os agentes tinham inventado a nota de base por conta própria.
+- **Como apareceu:** o revisor leu o prompt do plugin.
+- **Evidência:** `adr-analyzer`, passo 0: “If it's foundational infrastructure critical to the project's core value proposition, treat as Step 0 with base score 70-75”.
+- **Correção:** o texto diz que a base é permitida e que o problema foi onde ela foi aplicada.
+
+#### Simplificou um caso para caber no descarte
+
+- **O que afirmou:** que a hora local era só um valor de configuração e o tipo padrão da coluna, “sem mudar componente nem integração”.
+- **Como apareceu:** o revisor abriu os commits que o próprio plugin citava.
+- **Evidência:** `3b304c1` cria a coluna `timezone` por clínica, e a API troca datas sem fuso com o app.
+- **Correção:** a justificativa mostra os pontos contra e continua pelo critério estrutural.

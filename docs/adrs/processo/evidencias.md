@@ -231,6 +231,7 @@ Data: 2021-02-17, a da conversa.
 #### Divergências
 
 - `docs/ARQUITETURA.md` previa “App do paciente em React Native, consumindo uma API GraphQL.” A conversa de 2021 propõe REST sem mencionar esse plano.
+- A conversa de 2021-02-17 assume que o contrato não pode quebrar. Em `5da94bb` (2021-10-05), a resposta da v1 perde os campos `profissional_id` e `servico_id`, trocados por objetos `profissional` e `servico`. Em `1cd87ff` (2021-07-13), a lista de agendamentos passa a ser paginada. Também mudaram respostas de erro: horário ocupado passa de 422 para 409 em `7be0a67` (2021-04-06), cancelar agendamento alheio passa de 403 para 404 em `c982411` (2024-10-08), e marcar fora da agenda do profissional passa a dar 422 em `8cd4f7d` (2025-02-18). A URL continuou `/api/v1`. O app não está no repositório, então o efeito nele não dá para conferir.
 
 #### Lacunas
 
@@ -267,6 +268,7 @@ Data: 2021-02-17, a da conversa.
 #### Divergências
 
 - A facilidade de revogar foi o motivo da escolha, mas não há código que revogue tokens no HEAD, e `config/sanctum.php` define `expiration` como nulo. Isso vai para os riscos do HLD, não para a ADR.
+- A conversa fecha em “Sanctum com um token por dispositivo” (`contexto/slack/arquitetura.md`, 2021-02-17 10:30). `app/Http/Controllers/Api/V1/AuthController.php` cria um token a cada login, com o nome do dispositivo, e não apaga o anterior do mesmo aparelho.
 - Na unificação, os tokens não foram copiados e os pacientes tiveram de entrar de novo. Ver a 013.
 
 ### 009 Produção sai da VPS e vai para a AWS
@@ -446,6 +448,8 @@ Data: 2022-05-20, a da ata. Substitui a 003.
 
 - **Motivo.** `contexto/slack/geral.md` (2023-10-17 15:00, Helena Duarte): “a unificação do banco foi pra economizar no RDS”. A ata de `contexto/atas/2022-05-20-reuniao-tenancy.md` diz o contrário sobre a economia: “**Não foi motivo da escolha**; Rafael pediu para não vender a mudança internamente como economia, porque o motivo é o deploy.” Adotar a ata: foi escrita no dia, por quem participou, e o postmortem que originou a reunião a confirma. A mensagem é de memória, 17 meses depois, de quem não estava na reunião. Thiago confirma ali que a conta caiu, não que esse foi o motivo.
 - **Payload dos jobs.** `contexto/atas/2022-05-20-reuniao-tenancy.md` prevê que “os jobs carregam o `tenant_id` no payload”. Em `827b1b7` o job perde o `tenantId` e passa a levar só o id do agendamento, como está hoje em `app/Jobs/EnviarLembreteAgendamento.php`.
+- **Testes de isolamento.** `contexto/atas/2022-05-20-reuniao-tenancy.md` pede testes que garantam “que nenhuma rota, consulta ou job de uma enxergue dados da outra”. `tests/Feature/Tenancy/IsolamentoEntreClinicasTest.php` cobre rotas do painel e da API, `tests/Feature/Tenancy/IdentificarTenantTest.php` cobre o escopo no model, e nenhum teste do HEAD verifica o job com duas clínicas.
+- **Escopo fora das requisições.** `app/Tenancy/TenantScope.php` só filtra quando há uma clínica no contexto. O job de lembrete e os comandos não definem esse contexto, então o escopo não filtra nada neles; o `app/Console/Commands/EnfileirarLembretes.php` filtra por `tenant_id` à mão. A coluna nasceu anulável em `08fab1a` e continua assim.
 
 #### Lacunas
 
@@ -496,17 +500,21 @@ Avaliados pela regra dos 3 Es: **estrutural** (muda como o sistema é construíd
 
 | Candidato | Evidência | O que falta pelos 3 Es |
 |---|---|---|
-| Busca com Scout e Meilisearch | `a08461f`, `0494bd3`, `8629f57`; revertido em `a9de541`, `307e564`, `c99efbb`; `contexto/slack/geral.md` (2023-05-09 11:10): “ok, mas é teste. duas semanas e a gente decide” | Estável: durou três semanas e foi desfeito por inteiro. |
+| Busca com Scout e Meilisearch | `a08461f`, `0494bd3`, `8629f57`; revertido em `a9de541`, `307e564`, `c99efbb`; `contexto/slack/geral.md` (2023-05-09 11:10): “ok, mas é teste. duas semanas e a gente decide” | Estável: durou três semanas e foi desfeito por inteiro. Continuar buscando no PostgreSQL é o estado anterior, já coberto pela 001. |
 | Troca do php-cs-fixer pelo Pint | `d179407`, `97ab0bf`; `contexto/slack/geral.md` (2023-01-10 10:00) | Estrutural: só muda a formatação do código. |
 | Upgrades de Laravel, PHP, PostgreSQL e Redis | `5f57d55`, `2069974`, `9cae2ef`, `40d1dc9`, `ea99585`, `3962b4f`, `c83bd4a`; `contexto/slack/arquitetura.md` (2023-07-05 10:00) | Estrutural: trocam a versão de peças que continuam as mesmas. `40d1dc9` foi além: pôs o código dentro da imagem Docker, versionou o `composer.lock` e desfez a configuração de proxy da 009. Nenhum rastro discute a imagem nem o proxy como decisão. |
 | Correção do fuso dos lembretes | `81c9949`; `contexto/slack/geral.md` (2022-11-08 21:52) | Estrutural: correção de bug. A causa fica registrada como consequência da 013. |
 | Timeout, tentativas e backoff do job | `83763e2`; `contexto/slack/arquitetura.md` (2024-03-12 09:55) | Estrutural: ajuste de parâmetro dentro da fila que já existia. |
 | Evento `AgendamentoStatusAlterado` | `8aad4ed`, `9c5c3ab`, reaproveitado em `3f24942` | Estrutural: organização interna do código, com recurso padrão do Laravel. Nenhum rastro discute. |
 | Sentry para erros | `2bc64ae` | Estrutural: captura exceções num ponto só, `app/Exceptions/Handler.php`, e nada mais no sistema depende dela. |
-| Serviço `Disponibilidade` | `e3b2252`, `8cd4f7d` | Estrutural: refatoração que junta regra repetida. |
+| Serviço `Disponibilidade` e cálculo de horários sob demanda | `c1f87bc`, `e3b2252`, `8cd4f7d`; `app/Agenda/Disponibilidade.php` | Estrutural: calcular os horários livres a cada consulta é a lógica da funcionalidade, e o serviço de 2025 é uma refatoração que junta a regra repetida no painel e na API. |
 | Scheduler em contêiner próprio | `d93c79b` | Estrutural: muda só quem dispara o agendador, com onze linhas no compose e nenhuma no código. Nenhuma fonte discute. |
 | Remoção do canal de e-mail | `5b4aca3` | Evidente: apaga código que a 014 deixou sem uso. |
 | VPS como hospedagem em 2019 | `48fa4b5`; `contexto/atas/2019-04-02-kickoff-tecnico.md` (2019-04-02): “Hospedagem: uma VPS contratada pelo Rafael” | Estrutural: o sistema não dependia dela. Sair exigiu remover três scripts e um trecho do README (`cad4e26`), sem tocar na aplicação. Entra como contexto da 009. |
+| Trava no profissional contra agendamento duplo | `7be0a67`; `app/Http/Controllers/Api/V1/AgendamentoController.php` | Estrutural: correção dentro de um método da API. O painel, em `app/Http/Controllers/AgendamentoController.php`, grava sem ela. A regra que ela protege vem de `docs/ARQUITETURA.md`: “Não deixamos dois agendamentos do mesmo profissional se sobreporem.” |
+| Horários gravados em hora local | `9657955`, `3b304c1`, `a00525b`, `81c9949`, `e3b2252`; `app/Models/Tenant.php`; `contexto/slack/geral.md` (2022-11-08 21:53): “o horário do agendamento tá gravado no horário de Brasília” | Estrutural, e é o caso mais próximo de virar ADR: passa em evidente (já causou incidente) e em estável (desde 2019). É uma convenção de formato, que aparece também no fuso por clínica (`tenants.timezone`) e nas datas sem fuso da API, mas não define componentes nem como eles se ligam. O incidente está nas consequências da 013. |
+| Eloquent como acesso a dados | `c5c258b`; `app/Models/` | Evidente: vem com o Laravel e não teve escolha própria. O porquê é o da 002. O escopo e a criptografia que passam por ele estão na 012 e na 013. |
+| Docker Compose com a mesma imagem para app, worker e scheduler | `c5c258b`, `e4cf1d5`, `d93c79b`, `40d1dc9`; `docker-compose.yml` | Estrutural: monta o ambiente de desenvolvimento. Até `40d1dc9`, cada serviço tinha o próprio build do mesmo Dockerfile; só ali passam a usar uma imagem única. O que muda o sistema é o worker separado, que está na 004. |
 
 ## Rastros sem código correspondente
 
