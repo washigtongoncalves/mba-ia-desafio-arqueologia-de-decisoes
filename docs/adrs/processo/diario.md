@@ -452,3 +452,54 @@ Ele não achou motivo, alternativa nem decisão inventados. Trouxe 1 erro, 9 imp
 - **Como apareceu:** o revisor leu a mensagem inteira.
 - **Evidência:** `contexto/slack/arquitetura.md`, 2020-03-10 10:14: “acho que não resolve. o paciente não abre o e-mail, não é questão de horário”.
 - **Correção:** a citação começa em “acho que não resolve”. O corte já vinha da base de evidências. É o mesmo tipo de erro da T3, uma fala que fica mais firme do que era.
+
+## T5: ADRs de 2021 (007 a 011)
+
+A escrita saiu da base de evidências, com os diffs abertos de novo. A 009 é a ADR com mais lacunas: a decisão só aparece depois de pronta, sem motivo, alternativas, data nem decisor. O campo de decisores dela diz `Needs Input` e quem fez o anúncio, em vez do autor do commit, que era o critério da T3 para decisão sem discussão. Os commits que sobraram não são o registro da decisão.
+
+A 008 recebe o link para a 013 na T6, quando a 013 existir.
+
+### Prompt
+
+```text
+fiz o merge da PR, pode seguir para a T5
+```
+
+### Revisão por subagente sem contexto
+
+O revisor recebeu a issue, os arquivos e o repositório, com o mesmo pedido da T4 e um item a mais: “fato de um momento generalizado”. Ele não achou motivo nem alternativa inventados. Trouxe 2 erros, 9 imprecisões e 5 dúvidas. Conferi nas fontes, e todos procediam. A exceção é o comportamento da biblioteca do S3, no item 2: não conferi, e a correção não depende dele.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | 009: fala da DPO cortada antes da ressalva | Corrigido. Ver abaixo |
+| 2 | 010: efeito que o commit não prova | Corrigido. Ver abaixo |
+| 3 | 007: um pedido antes aceito descrito como mudança de código de erro, e faltava `9b91cf8` | Corrigido |
+| 4 | 008: no login, o app ainda informa a clínica | Corrigido |
+| 5 | 010: plano para o bucket apresentado como estado | Corrigido, com a confirmação de 2021-08-12 |
+| 6 | 009: `e4cf1d5` não prova o Redis na VPS | Trocado pelas mensagens do Slack |
+| 7 | 010 e 011: só a segunda instância tinha saído | Corrigido |
+| 8 | 009: faltavam o indício de data em `69b2887` e o dia da conclusão | Acrescentados |
+| 9 | 007: quem fechou o escopo do app | Corrigido, com a fonte certa |
+| 10 | 008: “sessão no navegador” contradiz a 011 | Corrigido |
+| 11 | 009: há um terceiro registro de aperto em 2020 | Acrescentado |
+| 12 | 009: faltava a fala de 2020 sobre ir para a AWS | Acrescentada |
+| 13 | 008: destino da tabela de tokens na unificação | Acrescentado |
+| 14 | 009: “pôde ser ligada” sugere causa | Corrigido |
+| 15 | 010: faltava o fim da cópia dos arquivos | Acrescentado nos rastros |
+| 16 | Termos sem explicação | Explicados ou ligados à ADR que explica |
+
+### Erros da IA
+
+#### Cortou a ressalva de uma fala, de novo
+
+- **O que afirmou:** que a DPO avaliou a criptografia de disco com “Isso é bom e deve continuar”.
+- **Como apareceu:** o revisor leu o item inteiro do e-mail.
+- **Evidência:** `contexto/emails/2022-05-03-dpo-criptografia.md`: o item se chama “A criptografia em repouso do banco gerenciado não basta”, e a frase segue com “mas protege contra outro tipo de risco (alguém levar o disco ou um backup)”.
+- **Correção:** a citação vai até a ressalva. É a terceira tarefa seguida com esse tipo de erro. A partir da T6, cada citação é relida na mensagem inteira antes da revisão.
+
+#### Deduziu um problema a partir de um commit
+
+- **O que afirmou:** que o tipo do arquivo “passou a ter de ser informado” no S3.
+- **Como apareceu:** o revisor abriu o diff e a biblioteca usada na época.
+- **Evidência:** `6ac7756` acrescenta o tipo do arquivo ao envio, e a mensagem é só “fix: content-type dos anexos”. Nada diz qual era o sintoma.
+- **Correção:** a 010 diz o que o commit faz e que ele não descreve o problema.
