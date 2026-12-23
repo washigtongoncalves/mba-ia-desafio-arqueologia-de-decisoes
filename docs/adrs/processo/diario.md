@@ -554,3 +554,50 @@ O revisor recebeu a issue, os arquivos e o repositório. Além das três ADRs, c
 - **Correção:** a frase agora é a da ata, entre aspas.
 
 A promessa da T5, de reler cada citação na mensagem inteira, funcionou para o que estava entre aspas: o verificador pegou uma citação alterada, e nenhuma chegou errada à revisão. Os dois erros estavam em frases que resumem a fonte. Da T7 em diante, a releitura vale também para números e verbos desses resumos.
+
+## T7: índice e linha do tempo
+
+O índice junta o que as tarefas anteriores deixaram pronto: os metadados das 14 ADRs, as 14 relações e os 15 descartados aprovados. Os commits dos descartados foram abertos de novo antes da escrita, porque o texto da base era um resumo da T2.
+
+O diagrama foi renderizado com o `mermaid-cli` 12.0.0 na horizontal e na vertical. Ficou a horizontal, que cabe na largura da página.
+
+### Prompt
+
+```text
+fiz o merge da PR, pode seguir para a T7
+```
+
+### Revisão por subagente sem contexto
+
+O revisor comparou a tabela e o diagrama com as ADRs por script, abriu os commits e as mensagens citadas e percorreu os commits de 2024 e 2025. Não achou erro nem candidato obrigatório faltando. Trouxe 5 imprecisões, 3 omissões e 2 dúvidas. Conferi nas fontes, e todas procediam. As correções não passaram por uma segunda revisão.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| I1 | Hora local: o incidente veio da comparação com UTC, e não só da convenção | Corrigido |
+| I2 | `Disponibilidade`: o cálculo só existia na API, e o que se repetia eram as checagens | Corrigido no índice e na base |
+| I3 | Compose: a imagem única só existe desde `40d1dc9` | Acrescentado |
+| I4 | Resumo da 009: parecia que o servidor antigo tinha banco e Redis gerenciados | Corrigido |
+| I5 | Resumo da 014: faltava o SMS quando o envio falha | Corrigido |
+| O1 | Hora local: faltavam os pontos contra o descarte e o commit das colunas | Corrigido. Ver abaixo |
+| O2 | A sigla ADR não era explicada | Explicada na abertura |
+| O3 | Diário sem a T7 | Esta seção |
+| D1 | O descarte da hora local é o mais frágil dos 15 | Mantido, como aprovado em 2026-12-22, com os pontos contra à vista |
+| D2 | VPS: a 010 e a 011 vieram da segunda instância, e não da saída da VPS | Corrigido |
+
+O revisor também citou, como opcional, o plano de 2019 de separar a agenda num microsserviço (`docs/ARQUITETURA.md`). Ficou fora do índice: é um plano que não aconteceu, e não uma decisão tomada.
+
+### Erros da IA
+
+#### Repetiu uma simplificação que a T2 já tinha corrigido
+
+- **O que afirmou:** que a hora local “não define componentes nem como eles se ligam”, sem dizer que ela aparece no fuso de cada clínica e nas datas da API.
+- **Como apareceu:** o revisor comparou o índice com a base e com o erro registrado na T2 neste diário.
+- **Evidência:** `3b304c1` cria a coluna de fuso por clínica, e `app/Http/Resources/AgendamentoResource.php` devolve as datas sem fuso.
+- **Correção:** os pontos contra voltaram ao texto, com o commit que cria as colunas (`fb963ec`). O caso continua fora, pelo critério estrutural.
+
+#### Escreveu na T2 que o sistema não dependia da VPS
+
+- **O que afirmou:** na base, que sair da VPS não tocou na aplicação.
+- **Como apareceu:** na releitura das fontes antes de escrever o índice.
+- **Evidência:** `contexto/slack/arquitetura.md`, 2021-08-10 10:45, Juliana Prado: “upload caiu numa instância e o download na outra”. As sessões também ficavam em arquivo, e as duas coisas tiveram de mudar com a segunda instância.
+- **Correção:** a justificativa agora cita a 009, a 010 e a 011. O revisor ainda ajustou a ordem dos fatos (D2).
