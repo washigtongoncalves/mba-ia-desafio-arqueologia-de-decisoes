@@ -601,3 +601,78 @@ O revisor também citou, como opcional, o plano de 2019 de separar a agenda num 
 - **Como apareceu:** na releitura das fontes antes de escrever o índice.
 - **Evidência:** `contexto/slack/arquitetura.md`, 2021-08-10 10:45, Juliana Prado: “upload caiu numa instância e o download na outra”. As sessões também ficavam em arquivo, e as duas coisas tiveram de mudar com a segunda instância.
 - **Correção:** a justificativa agora cita a 009, a 010 e a 011. O revisor ainda ajustou a ordem dos fatos (D2).
+
+## T8: HLD do estado atual
+
+O código do HEAD foi lido de novo antes da escrita: aplicação, rotas, migrations, telas, configuração e Docker. O comportamento do framework foi conferido no Laravel 10.50.3 que está dentro da imagem da aplicação, e não de memória.
+
+A issue trazia 12 riscos aprovados. As tarefas anteriores tinham deixado outros candidatos anotados. Cada um foi conferido no código e apresentado com o arquivo que o comprova, e 8 foram aprovados. O HLD ficou com 20 riscos, agrupados por assunto e com numeração própria.
+
+Na escrita apareceu mais um fato: pela API, o paciente pode cancelar uma consulta já marcada como falta ou realizada. Ele entrou como complemento do risco de mudança de status, sem virar item novo.
+
+### Prompts
+
+```text
+pode seguir para a T8
+```
+
+```text
+sim, pode
+```
+
+O segundo respondeu à lista dos 8 riscos novos.
+
+### Revisão por subagente sem contexto
+
+O revisor conferiu cada afirmação no código e executou a aplicação em containers descartáveis, sem rede. Trouxe 3 erros, 8 imprecisões, 6 omissões, 3 dúvidas e 4 trechos confusos. Conferi as fontes e repeti os testes do `/health` e do cabeçalho `Accept`. Todos os apontamentos procediam. As correções não passaram por uma segunda revisão.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| E1 | O `/health` responde 500, e não ok, com o Redis fora | Corrigido |
+| E2 | Um dos comandos percorre todas as clínicas, sem filtro | Corrigido |
+| E3 | Havia números de volume nas fontes | Tabela acrescentada, e `Needs Input` reduzido |
+| I4 | 401 e 422 dependem do cabeçalho `Accept` | Corrigido |
+| I5 | O lembrete que falha volta para a fila depois de 1 hora | Corrigido |
+| I6 | O diagrama de dados mostrava a clínica como obrigatória | Corrigido |
+| I7 | Havia registro de onde ficavam as credenciais em 2020 | Acrescentado, com data |
+| I8 | Faltava o último deploy conhecido | Acrescentado, com data |
+| I9 | Risco 8 sem o arquivo da API | Corrigido |
+| I10 | Sem a variável do WhatsApp, o SMS também não sai | Acrescentado |
+| I11 | O limite por IP só vale no login da API | Corrigido |
+| O12 | Tabela `password_resets`, sem uso | Acrescentada |
+| O13 | Regras da marcação pelo painel | Acrescentadas |
+| O14 | Migrations e seeders na subida do container | Acrescentado |
+| O15 | Proteções do banco e do bucket citadas nos rastros | Acrescentadas, com data |
+| O16 | A API aceita qualquer origem | Acrescentado |
+| O17 | Índice de convênio, trava do agendador e rota inicial | Acrescentados. A rota `GET /sanctum/csrf-cookie` ficou de fora: vem do pacote, e o app usa token |
+| D18 | O balanceador pode ter mais de um endereço | Texto ajustado |
+| D19 | O comando de criar clínica existiu e foi removido | Acrescentado, com o commit `827b1b7` |
+| D20 | O aceite no app foi prometido em 2023 | Acrescentado, com a mensagem |
+| Texto | 4 trechos confusos | Reescritos |
+
+Na releitura final, o título do risco 12 foi reescrito: ele dizia que o SMS só entra quando o WhatsApp falha, e o SMS também é o canal de quem não aceita WhatsApp.
+
+### Erros da IA
+
+#### Afirmou que a verificação de vida ignorava o Redis
+
+- **O que afirmou:** que o `/health` responde ok mesmo com o banco ou o Redis fora do ar. A frase veio da leitura da rota, que devolve um texto fixo.
+- **Como apareceu:** o revisor executou a rota com o Redis inacessível.
+- **Evidência:** a resposta foi 500. A rota está no grupo `web`, que abre a sessão no Redis antes de chegar nela (`app/Providers/RouteServiceProvider.php` e `app/Http/Kernel.php`). Repeti o teste e obtive o mesmo resultado. Só com o banco fora, a resposta é 200.
+- **Correção:** o risco 17 separa os dois casos. O teste do projeto não mostra a diferença, porque o `phpunit.xml` troca a sessão para memória.
+
+#### Generalizou o que valia para dois comandos
+
+- **O que afirmou:** que os comandos atuais filtram por clínica à mão.
+- **Como apareceu:** o revisor abriu os três comandos.
+- **Evidência:** `app/Console/Commands/CriptografarDadosPacientes.php` percorre pacientes e agendamentos de todas as clínicas.
+- **Correção:** o risco 1 cita cada comando pelo nome.
+
+#### Marcou como sem resposta o que as fontes respondiam em parte
+
+- **O que afirmou:** que não havia medição de uso nas fontes.
+- **Como apareceu:** o revisor procurou números nas conversas.
+- **Evidência:** `contexto/slack/geral.md`, 2023-06-06 10:32, Thiago Fonseca: “a maior clínica tem uns 30 mil pacientes”. O próprio HLD já citava as 900 clínicas.
+- **Correção:** os números entraram com a data de cada um, e o `Needs Input` ficou só com o que falta.
+
+Lição para as próximas tarefas: antes de escrever `Needs Input`, buscar de novo nas fontes. E, quando der, executar o que se afirma sobre comportamento, porque a leitura de um arquivo só não mostra o que roda antes dele.
