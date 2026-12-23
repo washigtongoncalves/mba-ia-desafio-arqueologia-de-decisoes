@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2020-03-10
 - **Decisores:** Helena Duarte, Rafael Lima, Juliana Prado, Marcos Teixeira
-- **Relações:** depends on [ADR-006](ADR-006-interface-canal-lembrete.md)
+- **Relações:** amended by [ADR-014](ADR-014-whatsapp-como-canal-principal.md); depends on [ADR-006](ADR-006-interface-canal-lembrete.md)
 
 ## Contexto
 

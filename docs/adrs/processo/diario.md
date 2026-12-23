@@ -503,3 +503,54 @@ O revisor recebeu a issue, os arquivos e o repositório, com o mesmo pedido da T
 - **Como apareceu:** o revisor abriu o diff e a biblioteca usada na época.
 - **Evidência:** `6ac7756` acrescenta o tipo do arquivo ao envio, e a mensagem é só “fix: content-type dos anexos”. Nada diz qual era o sintoma.
 - **Correção:** a 010 diz o que o commit faz e que ele não descreve o problema.
+
+## T6: ADRs de 2022 e 2023 (012 a 014)
+
+Com estas três, as 14 ADRs existem. A 003 passou a `Superseded`, e a 003, a 005 e a 008 receberam os links que esperavam pela 013 e pela 014.
+
+A abertura dos diffs mostrou duas coisas que a base não tinha. O e-mail da DPO diz que a recepção buscava por CPF “o tempo todo” (`contexto/emails/2022-05-03-dpo-criptografia.md`), e o código só ganhou essa busca junto com o hash (`98ff77d`). O aceite do WhatsApp só pode ser marcado ao cadastrar um paciente novo (`e1dc55f`).
+
+### Prompt
+
+```text
+fiz o merge da PR, pode seguir para a T6
+```
+
+### Revisão por subagente sem contexto
+
+O revisor recebeu a issue, os arquivos e o repositório. Além das três ADRs, conferiu as relações das 14 e se a mudança de status deixou alguma frase errada nas antigas. Nada ficou errado nelas. Ele não achou motivo, alternativa nem data inventados. Trouxe 6 imprecisões, 4 omissões, 3 dúvidas e uma lista de termos sem explicação. Conferi nas fontes, e todos procediam. As correções não passaram por uma segunda revisão.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | 013: três clínicas reclamaram dos lembretes, não uma | Corrigido. Ver abaixo |
+| 2 | 013: só um comando é agendado, e o filtro não vale em toda requisição | Corrigido com outro texto: “os comandos”, porque o relatório de faltas também filtra à mão |
+| 3 | 013: teste de Juliana contado como resultado | Corrigido. Ver abaixo |
+| 4 | 014: a interface dos canais mudou, e a ADR só dizia que o job não mudou | Acrescentado nas consequências negativas |
+| 5 | 012: a DPO orientou, e quem decidiu foi Rafael | Corrigido: os dois nomes ficam, com o papel de cada um |
+| 6 | 013: os testes de isolamento vieram em três commits | Corrigido, com `e5cb391` nas evidências |
+| 7 | 012: faltava dizer que o pedido dependia da unificação | Acrescentado, com a frase da DPO |
+| 8 | 013: faltavam o contexto da mensagem de Helena e a prova de que a ata é do dia | Acrescentados |
+| 9 | 013: a opção escolhida é a descartada em 2019 | Acrescentado no risco de vazamento |
+| 10 | 014: faltava a promessa do aceite pelo app | Acrescentada |
+| 11 | 014: o SMS só entra quando a chamada à API falha | Corrigido |
+| 12 | 014: frase confusa sobre os 18% | Trocada pela citação inteira, e a origem do número virou `Needs Input` |
+| 13 | 012: “Ela” ambíguo | Corrigido |
+| 14 | Termos sem explicação | Explicados |
+
+### Erros da IA
+
+#### Contou uma clínica onde havia três
+
+- **O que afirmou:** que os lembretes saíram adiantados “até novembro, quando uma clínica reclamou”.
+- **Como apareceu:** o revisor leu a conversa desde o começo. A ADR citava a mensagem das 21:53, que explica a causa.
+- **Evidência:** `contexto/slack/geral.md`, 2022-11-08 21:15, Helena Duarte: “e outras duas clínicas mandaram msg parecida à tarde”.
+- **Correção:** a ADR diz três clínicas e cita as mensagens de Helena.
+
+#### Transformou uma estimativa em resultado
+
+- **O que afirmou:** que 8 processos “levaram” o tempo de 5h30 para perto de 50 minutos.
+- **Como apareceu:** o revisor comparou o tempo do verbo com o da ata.
+- **Evidência:** `contexto/atas/2022-05-20-reuniao-tenancy.md`: “8 processos em paralelo reduziriam o tempo de 5h30 para algo perto de 50 minutos”.
+- **Correção:** a frase agora é a da ata, entre aspas.
+
+A promessa da T5, de reler cada citação na mensagem inteira, funcionou para o que estava entre aspas: o verificador pegou uma citação alterada, e nenhuma chegou errada à revisão. Os dois erros estavam em frases que resumem a fonte. Da T7 em diante, a releitura vale também para números e verbos desses resumos.

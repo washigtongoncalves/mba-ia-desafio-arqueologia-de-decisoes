@@ -405,6 +405,7 @@ Data: 2022-05-04, a do aceite de Rafael ao pedido que a DPO fez na véspera.
 - `98ff77d` (2022-05-12): coluna `cpf_hash` com HMAC-SHA256 e busca por CPF
 - `1896d92` (2022-05-17): comando que converte os dados existentes
 - `0b019de` (2022-05-24): testes
+- `f29ed12` (2019-04-16), `fb963ec` (2019-04-18) e `81630eb` (2020-04-15), a situação anterior: CPF em texto claro, coluna de notas clínicas que a tela só passa a preencher em `1be1d22`, e busca só por nome
 
 #### Arquivos
 
@@ -424,6 +425,10 @@ Data: 2022-05-04, a do aceite de Rafael ao pedido que a DPO fez na véspera.
 - `contexto/emails/2022-05-03-dpo-criptografia.md` (2022-05-04, Rafael Lima), decisão: “Vamos fazer a criptografia de CPF e notas clínicas antes de qualquer unificação, com o hash para a busca por CPF do jeito que você descreveu.”
 - `contexto/atas/2022-05-20-reuniao-tenancy.md` (2022-05-20): “Os casts e o `cpf_hash` já estão em produção desde 17/05 (Rafael e Juliana). Falta confirmar que o comando de conversão rodou em todos os schemas sem pendência.”
 
+#### Divergências
+
+- `contexto/emails/2022-05-03-dpo-criptografia.md` diz: “Sei que a recepção busca paciente por CPF o tempo todo.” No código, a busca por CPF aparece pela primeira vez em `98ff77d`, junto com o hash. Antes, o painel só buscava por nome. Nenhuma fonte explica.
+
 #### Lacunas
 
 - Se outras formas de criptografar campos foram comparadas com o cast do Laravel.
@@ -441,6 +446,7 @@ Data: 2022-05-20, a da ata. Substitui a 003.
 - `f60eb60` (2022-06-14): comando que copia os dados dos schemas
 - `f61f605` (2022-06-21): testes de isolamento entre clínicas
 - `827b1b7` (2022-06-28): remove o modelo de schema por clínica
+- `9356b12` (2022-07-12) e `e5cb391` (2024-09-10): testes de isolamento na API e do escopo na consulta
 
 #### Arquivos
 
@@ -465,6 +471,9 @@ Data: 2022-05-20, a da ata. Substitui a 003.
 - `contexto/slack/arquitetura.md` (2022-06-27 09:10, Thiago Fonseca), resultado: “janela de sábado concluída, contagens batendo em todas as tabelas”
 - `app/Console/Commands/UnificarSchemas.php`, consequência para o app: “Os tokens do app não são copiados: os pacientes vão precisar entrar de novo.”
 - `contexto/slack/geral.md` (2022-11-08 21:55, Marcos Teixeira) e a resposta (2022-11-08 21:56, Juliana Prado), consequência descoberta em novembro: “isso veio na reescrita do comando na unificação, em junho?”; “veio. lembrete de 24h chegando 27h antes ninguém percebe.” O diff de `827b1b7` confirma: a comparação passa a usar o `now()` do PostgreSQL. Corrigido em `81c9949`.
+- `contexto/slack/geral.md` (2022-11-08 21:15, Helena Duarte), alcance: além da Clínica Movimento, “outras duas clínicas mandaram msg parecida à tarde”
+- `contexto/atas/2019-04-02-kickoff-tecnico.md` (2019-04-02), a mesma opção descartada em 2019: “basta uma consulta sem o filtro para mostrar dados de outra clínica”
+- `contexto/slack/arquitetura.md` (2022-05-20 12:30, Rafael Lima), prova de que a ata é do dia: “ata da reunião de hoje tá no Notion”
 
 #### Divergências
 
@@ -487,6 +496,9 @@ Data: 2023-09-12, a do anúncio e do commit que muda o canal principal. É poste
 - `e1dc55f` (2023-09-06): aceite do paciente no cadastro
 - `16d93d2` (2023-09-12): WhatsApp primeiro e SMS como fallback
 - `5b4aca3` (2023-12-05): remove a classe do canal de e-mail, que já não estava na lista de canais
+- `0e38e8f` (2023-09-19): testes da troca de canal
+
+Em `e1dc55f`, o aceite nasce desmarcado para os pacientes já cadastrados, e o painel só permite marcá-lo ao cadastrar um paciente novo.
 
 #### Arquivos
 
@@ -504,6 +516,7 @@ Data: 2023-09-12, a do anúncio e do commit que muda o canal principal. É poste
 - `contexto/slack/geral.md` (2023-09-12 10:18, Rafael Lima), contra ficar só no SMS: “é caro por mensagem e paciente lê muito menos que whatsapp”
 - `contexto/slack/geral.md` (2023-09-12 10:24, Juliana Prado), contra um BSP: “cobram por mensagem em cima do que a meta já cobra, e seria mais um intermediário guardando dado de paciente”
 - `contexto/slack/geral.md` (2023-09-12 10:25, Rafael Lima), a favor da Cloud API: “template aprovado no gerenciador da Meta e uma chamada HTTP por lembrete”
+- `contexto/slack/geral.md` (2023-09-12 10:09, Beatriz Nogueira), aceite: “o aceite fica no cadastro do paciente no painel. no app entra na próxima versão”. Nenhuma rota de `routes/api.php` recebe o campo.
 
 #### Divergências
 
@@ -514,6 +527,8 @@ Data: 2023-09-12, a do anúncio e do commit que muda o canal principal. É poste
 
 - Como o piloto rodou em 40 clínicas antes de o canal existir no repositório.
 - Quais BSPs foram avaliados.
+- Se as faltas caíram também depois da adoção em todas as clínicas. Os números são do piloto.
+- Se os 18% de faltas são de antes do piloto ou de um grupo que continuou no SMS.
 - Quando se decidiu fazer do WhatsApp o canal principal e usar a Cloud API. As mensagens de 2023-09-12 explicam as duas escolhas depois de prontas.
 
 ## Candidatos descartados

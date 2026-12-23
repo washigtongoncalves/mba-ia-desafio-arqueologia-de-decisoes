@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2021-02-17
 - **Decisores:** Rafael Lima, Beatriz Nogueira, Juliana Prado
-- **Relações:** depends on [ADR-007](ADR-007-api-rest-com-versao-na-url.md)
+- **Relações:** depends on [ADR-007](ADR-007-api-rest-com-versao-na-url.md); relates to [ADR-013](ADR-013-schema-unico-com-tenant-id.md)
 
 ## Contexto
 
