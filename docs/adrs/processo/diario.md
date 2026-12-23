@@ -98,7 +98,7 @@ ou faltando, antes de estes arquivos servirem de base para as ADRs.
 Não invente problema para preencher a lista.
 ```
 
-O revisor considerou atendidos os seis critérios que avaliou, com furos no script, e trouxe 13 apontamentos e 4 dúvidas. Conferi cada um nas fontes antes de aceitar. Todos os 13 procediam.
+O revisor considerou atendidos os seis critérios que avaliou, com furos no script, e trouxe 13 apontamentos e 4 dúvidas. A IA conferiu cada um nas fontes antes de aceitar. Todos os 13 procediam.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -279,7 +279,7 @@ dos descartes [...], julgue pela regra dos 3 Es se deveria ser ADR, e diga com f
 3. Procure decisões ou achados relevantes nos arquivos do plugin que a comparação deixou de aproveitar.
 ```
 
-Ele não mudaria nenhuma das 14 ADRs e concorda com os quatro descartes novos. Trouxe 7 apontamentos, um detalhe e 4 dúvidas. Conferi cada um nas fontes, e todos procediam.
+Ele não mudaria nenhuma das 14 ADRs e concorda com os quatro descartes novos. Trouxe 7 apontamentos, um detalhe e 4 dúvidas. A IA conferiu cada um nas fontes, e todos procediam.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -339,7 +339,7 @@ duas decisões numa ADR.
 5. Leia o texto como alguém que nunca viu o projeto [...]
 ```
 
-Ele não achou motivo nem alternativa inventados. Trouxe 3 erros, 5 pontos de precisão e 6 dúvidas. Conferi cada um nas fontes, e todos procediam.
+Ele não achou motivo nem alternativa inventados. Trouxe 3 erros, 5 pontos de precisão e 6 dúvidas. A IA conferiu cada um nas fontes, e todos procediam.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -408,7 +408,7 @@ fala endurecida ou suavizada; citação cortada de modo a mudar o sentido; efeit
 4. Procure o que falta: fato relevante nas fontes que a ADR deveria trazer e não traz.
 ```
 
-Ele não achou motivo, alternativa nem decisão inventados. Trouxe 1 erro, 9 imprecisões ou omissões e 7 dúvidas. Conferi cada um nas fontes.
+Ele não achou motivo, alternativa nem decisão inventados. Trouxe 1 erro, 9 imprecisões ou omissões e 7 dúvidas. A IA conferiu cada um nas fontes.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -467,7 +467,7 @@ fiz o merge da PR, pode seguir para a T5
 
 ### Revisão por subagente sem contexto
 
-O revisor recebeu a issue, os arquivos e o repositório, com o mesmo pedido da T4 e um item a mais: “fato de um momento generalizado”. Ele não achou motivo nem alternativa inventados. Trouxe 2 erros, 9 imprecisões e 5 dúvidas. Conferi nas fontes, e todos procediam. A exceção é o comportamento da biblioteca do S3, no item 2: não conferi, e a correção não depende dele.
+O revisor recebeu a issue, os arquivos e o repositório, com o mesmo pedido da T4 e um item a mais: “fato de um momento generalizado”. Ele não achou motivo nem alternativa inventados. Trouxe 2 erros, 9 imprecisões e 5 dúvidas. A IA conferiu nas fontes, e todos procediam. A exceção é o comportamento da biblioteca do S3, no item 2: não foi conferido, e a correção não depende dele.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -518,7 +518,7 @@ fiz o merge da PR, pode seguir para a T6
 
 ### Revisão por subagente sem contexto
 
-O revisor recebeu a issue, os arquivos e o repositório. Além das três ADRs, conferiu as relações das 14 e se a mudança de status deixou alguma frase errada nas antigas. Nada ficou errado nelas. Ele não achou motivo, alternativa nem data inventados. Trouxe 6 imprecisões, 4 omissões, 3 dúvidas e uma lista de termos sem explicação. Conferi nas fontes, e todos procediam. As correções não passaram por uma segunda revisão.
+O revisor recebeu a issue, os arquivos e o repositório. Além das três ADRs, conferiu as relações das 14 e se a mudança de status deixou alguma frase errada nas antigas. Nada ficou errado nelas. Ele não achou motivo, alternativa nem data inventados. Trouxe 6 imprecisões, 4 omissões, 3 dúvidas e uma lista de termos sem explicação. A IA conferiu nas fontes, e todos procediam. As correções não passaram por uma segunda revisão.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -569,7 +569,7 @@ fiz o merge da PR, pode seguir para a T7
 
 ### Revisão por subagente sem contexto
 
-O revisor comparou a tabela e o diagrama com as ADRs por script, abriu os commits e as mensagens citadas e percorreu os commits de 2024 e 2025. Não achou erro nem candidato obrigatório faltando. Trouxe 5 imprecisões, 3 omissões e 2 dúvidas. Conferi nas fontes, e todas procediam. As correções não passaram por uma segunda revisão.
+O revisor comparou a tabela e o diagrama com as ADRs por script, abriu os commits e as mensagens citadas e percorreu os commits de 2024 e 2025. Não achou erro nem candidato obrigatório faltando. Trouxe 5 imprecisões, 3 omissões e 2 dúvidas. A IA conferiu nas fontes, e todas procediam. As correções não passaram por uma segunda revisão.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -624,7 +624,7 @@ O segundo respondeu à lista dos 8 riscos novos.
 
 ### Revisão por subagente sem contexto
 
-O revisor conferiu cada afirmação no código e executou a aplicação em containers descartáveis, sem rede. Trouxe 3 erros, 8 imprecisões, 6 omissões, 3 dúvidas e 4 trechos confusos. Conferi as fontes e repeti os testes do `/health` e do cabeçalho `Accept`. Todos os apontamentos procediam. As correções não passaram por uma segunda revisão.
+O revisor conferiu cada afirmação no código e executou a aplicação em containers descartáveis, sem rede. Trouxe 3 erros, 8 imprecisões, 6 omissões, 3 dúvidas e 4 trechos confusos. A IA conferiu as fontes e repetiu os testes do `/health` e do cabeçalho `Accept`. Todos os apontamentos procediam. As correções não passaram por uma segunda revisão.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -658,7 +658,7 @@ Na releitura final, o título do risco 12 foi reescrito: ele dizia que o SMS só
 
 - **O que afirmou:** que o `/health` responde ok mesmo com o banco ou o Redis fora do ar. A frase veio da leitura da rota, que devolve um texto fixo.
 - **Como apareceu:** o revisor executou a rota com o Redis inacessível.
-- **Evidência:** a resposta foi 500. A rota está no grupo `web`, que abre a sessão no Redis antes de chegar nela (`app/Providers/RouteServiceProvider.php` e `app/Http/Kernel.php`). Repeti o teste e obtive o mesmo resultado. Só com o banco fora, a resposta é 200.
+- **Evidência:** a resposta foi 500. A rota está no grupo `web`, que abre a sessão no Redis antes de chegar nela (`app/Providers/RouteServiceProvider.php` e `app/Http/Kernel.php`). A IA repetiu o teste, com o mesmo resultado. Só com o banco fora, a resposta é 200.
 - **Correção:** o risco 17 separa os dois casos. O teste do projeto não mostra a diferença, porque o `phpunit.xml` troca a sessão para memória.
 
 #### Generalizou o que valia para dois comandos
@@ -709,7 +709,7 @@ e faltam.
 
 ### Revisão por subagente sem contexto
 
-O revisor conferiu todas as setas e não encontrou nenhuma invertida, nem nada que deixou de existir. Apontou 4 omissões, 4 imprecisões, 4 dúvidas e 7 pontos de legibilidade. Conferi cada um no código e, quando dependia do framework, no Laravel instalado na imagem da aplicação. As correções não passaram por uma segunda revisão.
+O revisor conferiu todas as setas e não encontrou nenhuma invertida, nem nada que deixou de existir. Apontou 4 omissões, 4 imprecisões, 4 dúvidas e 7 pontos de legibilidade. A IA conferiu cada um no código e, quando dependia do framework, no Laravel instalado na imagem da aplicação. As correções não passaram por uma segunda revisão.
 
 | Nº | Apontamento | Destino |
 |---|---|---|
@@ -745,3 +745,51 @@ O revisor conferiu todas as setas e não encontrou nenhuma invertida, nem nada q
 - **Como apareceu:** o revisor procurou cada versão no arquivo.
 - **Evidência:** o PHP 8.2 está em `docker/Dockerfile`, o Laravel 10 em `composer.json`, o FastCGI em `docker/nginx/default.conf` e o HTTPS dos canais em `app/Lembretes/Canais/`.
 - **Correção:** a nota agora só diz o que é próprio do ambiente do repositório.
+
+## T10: README do processo (2026-12-22)
+
+O `README.md` da raiz deixou de ser o enunciado e passou a contar o processo. Ele saiu deste diário: os quatro prompts e os quatro erros são cópias ou resumos do que está aqui.
+
+### Prompt
+
+```text
+fiz o merge da PR, pode seguir para a T10
+```
+
+### Prompt da revisão
+
+```text
+Confira frase por frase contra o diário, os arquivos da entrega, o git e os PRs do fork. Procure:
+afirmação sem fonte, número errado, papel atribuído à ferramenta ou pessoa errada (quem percebeu cada
+erro, quem escreveu cada prompt), prompt que não está igual ao do diário, ordem de trabalho errada,
+motivo inventado, generalização, algo descrito como feito que não foi.
+```
+
+### Revisão por subagente sem contexto
+
+O revisor comparou os blocos de prompt com o diário por script, abriu os commits dos quatro erros, executou os comandos do README e repetiu o teste do `/health`. Trouxe 2 erros, 5 imprecisões, 3 omissões, 2 dúvidas e 5 pontos de texto. A IA conferiu cada um, e todos procediam. As correções não passaram por uma segunda revisão.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | O link do risco 17 levava a outra seção com o mesmo título | Corrigido. O verificador não conhecia a regra do GitHub para títulos repetidos e ganhou dois casos de teste |
+| 2 | README e diário divergiam sobre quem confere os apontamentos | Corrigido no diário. Ver abaixo |
+| 3 | A saída do plugin apontava para o único arquivo montado à parte | O link vai para a pasta |
+| 4 | O prompt do revisor parecia literal, e o diário o resume | Corrigido |
+| 5 | Nem toda tarefa de ADR registra a releitura das conversas | Texto reduzido ao que está registrado |
+| 6 | O fecho dos erros omitia o problema deduzido na T5 | Acrescentado |
+| 7 | O verificador só confere links internos | Corrigido |
+| 8 | A auditoria final não aparecia | Acrescentada, como pendente |
+| 9 | O diário não tinha a T10 | Esta seção |
+| 10 | O terceiro erro não dizia em que ADR aconteceu | Acrescentado |
+| 11 | Momento em que a regra de revisão foi escrita | Texto igual ao deste diário |
+| 12 | Quem redigiu os pedidos aos revisores | Confirmado: foi a IA. O README já dizia |
+| 13 a 17 | Siglas e termo sem explicação, caminho repetido, pasta de execução, expressão inexata | Corrigidos |
+
+### Erros da IA
+
+#### Contou como minha uma conferência que foi dela
+
+- **O que afirmou:** da T1 à T9, este diário dizia, em primeira pessoa, que os apontamentos dos revisores foram conferidos por mim. A abertura define que "eu" é o Washigton.
+- **Como apareceu:** o revisor comparou o diário com o README, que dizia que a conferência era da IA.
+- **Evidência:** a conferência nas fontes foi feita pela IA na conversa principal, antes de cada entrega. O que eu fiz foi aprovar as escolhas, revisar e fazer o merge.
+- **Correção:** as frases agora dizem que a IA conferiu. Uma frase da base de evidências tinha o mesmo problema.
