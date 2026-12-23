@@ -309,3 +309,72 @@ Dúvidas: o descarte da hora local agora admite que ela passa em dois dos três 
 - **Como apareceu:** o revisor abriu os commits que o próprio plugin citava.
 - **Evidência:** `3b304c1` cria a coluna `timezone` por clínica, e a API troca datas sem fuso com o app.
 - **Correção:** a justificativa mostra os pontos contra e continua pelo critério estrutural.
+
+## T3: ADRs 001 a 003 (2026-12-22)
+
+### O que foi feito
+
+1. Releitura da ata de 2019, de `docs/ARQUITETURA.md`, do postmortem de 2022 e dos diffs de cada commit citado.
+2. Escrita das três ADRs a partir da [base de evidências](evidencias.md#001-postgresql-como-banco-de-dados), no formato que o `docs/adrs/processo/verificar.sh` confere.
+3. Releitura do texto contra a base antes da revisão.
+
+O status Superseded da 003 e o link para a 013 entram na T6, quando a 013 existir.
+
+### Prompt
+
+```text
+Pode seguir para a T3
+```
+
+### Revisão por subagente sem contexto
+
+O revisor recebeu a issue, os arquivos e o repositório. Prompt, resumido:
+
+```text
+Você é o revisor independente de uma entrega. [...]
+3. Confira frase por frase de cada ADR contra as fontes. Abra os diffs. Procure: motivo, alternativa ou
+consequência inventada ou atribuída à fonte errada; inferência apresentada como fato; citação fora de
+contexto; lacuna que deveria ser Needs Input; Needs Input onde a fonte responde; opinião ou decisão nova;
+duas decisões numa ADR.
+5. Leia o texto como alguém que nunca viu o projeto [...]
+```
+
+Ele não achou motivo nem alternativa inventados. Trouxe 3 erros, 5 pontos de precisão e 6 dúvidas. Conferi cada um nas fontes, e todos procediam.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | 002: fala do Rafael endurecida | Corrigido, com a citação literal. Ver abaixo |
+| 2 | 003: justificativa fraca da fonte adotada e data errada do outro documento | Corrigido. Ver abaixo |
+| 3 | 002: o plano do microsserviço é de junho, e não de três meses depois | Trecho retirado, pelo item 10 |
+| 4 | 001: “conexão padrão do Laravel” sugeria um motivo | Corrigido: padrão da aplicação |
+| 5 | 002: o prazo cumprido aparecia como efeito da escolha | Fato mantido, com a ressalva de que nenhuma fonte avalia a relação |
+| 6 | 003: faltavam a avaliação da DPO e a dúvida sobre tabelas compartilhadas | Acrescentadas |
+| 7 | 003: o erro 500 dependeu também da ordem do deploy | Corrigido |
+| 8 | 003: `public` e `search_path` sem explicação | Explicados |
+| 9 | 003: um banco por clínica foi cogitado em 2019? | Virou `Needs Input` |
+| 10 | 002: o microsserviço é um segundo assunto dentro da ADR | Retirado. Fica na base de evidências |
+| 11 | 002: a data não estava justificada | Justificada |
+| 12 | Critério para decisores | Registrado abaixo |
+| 13 | 001 sem relação, embora a 003 dependa dela | Sem mudança: o enunciado só pede os dois lados em substituição e emenda |
+| 14 | Repetições e evidências faltando na lista | Corrigido |
+
+Critério para decisores: com ata, os participantes da reunião; em conversa, quem propôs, contestou ou fechou; sem discussão registrada, o autor do commit. A 001 é este último caso.
+
+A base de evidências ganhou `47031f4`, `fd9a487`, `dd800dc` e a lacuna da 003.
+
+### Erros da IA
+
+#### Transformou uma possibilidade em exigência
+
+- **O que afirmou:** que um app ou uma interface mais rica “exigiria” rever a escolha do monólito, atribuindo a frase ao Rafael.
+- **Como apareceu:** o revisor comparou o texto com a ata.
+- **Evidência:** `contexto/atas/2019-04-02-kickoff-tecnico.md`: “pode fazer sentido rever no futuro se houver app ou front mais rico, mas não agora”. O app veio em 2021, e a API foi feita no mesmo monólito.
+- **Correção:** a ADR cita a frase da ata.
+- **Repetição:** ao aplicar as correções da revisão, a IA escreveu na 003 que a proteção “se perderia” com os dados juntos. A DPO diz que ela “muda”. A releitura pegou, e a frase dela entrou literal.
+
+#### Datou um documento pela última atualização
+
+- **O que afirmou:** que `docs/ARQUITETURA.md` era de julho de 2019, e usou a autoria para preferir a ata.
+- **Como apareceu:** o revisor abriu o histórico do arquivo.
+- **Evidência:** a frase sobre o advogado já está em `fd9a487`, de 2019-06-14. O autor, Rafael, também estava na reunião, então a autoria não separa as duas fontes.
+- **Correção:** a preferência pela ata se apoia na data e em ela separar a recomendação da decisão.
