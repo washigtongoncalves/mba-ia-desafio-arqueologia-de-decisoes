@@ -25,7 +25,7 @@ O postmortem pediu a revisão do modelo. Na reunião, Rafael apontou os dois pro
 
 Guardar os dados de todas as clínicas nas mesmas tabelas, com a coluna `tenant_id` indicando a clínica de cada linha. O motivo é o deploy: “A migration passa a rodar uma vez só, independentemente do número de clínicas, e o deploy deixa de ter estado misto” (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
 
-- Os models ganham um escopo global, um filtro por `tenant_id` aplicado sozinho em toda consulta deles (`396964c`).
+- Os models ganham um escopo global, um filtro por `tenant_id` aplicado sozinho nas consultas deles quando há uma clínica definida (`396964c`).
 - Um middleware identifica a clínica do usuário logado, ou do dono do token na API (`e75b0d0`, `9356b12`).
 
 A unificação só começaria com a criptografia da [ADR-012](ADR-012-criptografia-de-campo-e-hash-do-cpf.md) em produção e os dados existentes convertidos (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
@@ -42,7 +42,7 @@ A unificação só começaria com a criptografia da [ADR-012](ADR-012-criptograf
 
 - Risco discutido na reunião: “uma consulta que fuja do escopo global (SQL cru, `DB::table`, `withoutGlobalScopes`) pode trazer dados de outra clínica”. O time combinou testes de isolamento e revisão obrigatória desses usos (`contexto/atas/2022-05-20-reuniao-tenancy.md`). Os primeiros testes estão em `f61f605`. O mesmo risco tinha levado o time a descartar em 2019 um banco único com uma coluna da clínica: “basta uma consulta sem o filtro para mostrar dados de outra clínica” (`contexto/atas/2019-04-02-kickoff-tecnico.md`).
 - Outro risco discutido: “a separação física deixa de existir, o que aumenta o peso dos dados sensíveis em texto claro” (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
-- O filtro automático só age quando há uma clínica definida (`app/Tenancy/TenantScope.php`), o que o código faz nas rotas autenticadas (`app/Http/Middleware/IdentificarTenant.php`) e no login do app (`app/Http/Controllers/Api/V1/AuthController.php`). Os comandos e o job de lembrete, a tarefa em segundo plano que envia cada mensagem, rodam sem ele. O `app/Console/Commands/EnfileirarLembretes.php` e o `app/Console/Commands/RelatorioFaltas.php` filtram a clínica à mão.
+- O filtro automático só age quando há uma clínica definida (`app/Tenancy/TenantScope.php`), o que o código faz nas rotas que exigem login, menos a de sair do painel (`app/Http/Middleware/IdentificarTenant.php`, `routes/web.php`, `routes/api.php`) e no login do app (`app/Http/Controllers/Api/V1/AuthController.php`). Os comandos e o job de lembrete, a tarefa em segundo plano que envia cada mensagem, rodam sem ele. O `app/Console/Commands/EnfileirarLembretes.php` e o `app/Console/Commands/RelatorioFaltas.php` filtram a clínica à mão.
 - Os tokens do app, da [ADR-008](ADR-008-sanctum-com-token-opaco.md), ficaram fora da cópia dos dados, e os pacientes precisariam entrar de novo (`f60eb60`).
 - O comando de lembretes foi reescrito na unificação (`827b1b7`) e passou a comparar horários em fusos diferentes. Os lembretes saíram três horas adiantados até novembro, quando três clínicas reclamaram (`contexto/slack/geral.md`, 2022-11-08 21:12 a 21:15, Helena Duarte, e 21:53, Juliana Prado). A correção está em `81c9949`.
 
@@ -79,7 +79,7 @@ A unificação só começaria com a criptografia da [ADR-012](ADR-012-criptograf
 - `app/Http/Middleware/IdentificarTenant.php`: identificação da clínica
 - `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php`: coluna `tenant_id`
 - `app/Jobs/EnviarLembreteAgendamento.php`: job sem a clínica
-- `app/Console/Commands/UnificarSchemas.php` (removido em `d7a7363`): cópia dos dados
+- `app/Console/Commands/UnificarSchemas.php` (removido em `d7a7363`): cópia dos dados. Avisa: “Os tokens do app não são copiados: os pacientes vão precisar entrar de novo.”
 
 ### Rastros
 
@@ -88,7 +88,6 @@ A unificação só começaria com a criptografia da [ADR-012](ADR-012-criptograf
 - `contexto/atas/2019-04-02-kickoff-tecnico.md` (2019-04-02): “banco único com uma coluna `clinica_id` em cada tabela, filtrando por ela nas consultas”, descartado na época
 - `contexto/slack/arquitetura.md` (2022-05-20 12:30, Rafael Lima): “ata da reunião de hoje tá no Notion, com os responsáveis”
 - `contexto/slack/arquitetura.md` (2022-06-27 09:10, Thiago Fonseca): “janela de sábado concluída, contagens batendo em todas as tabelas. Sentry tranquilo até agora”
-- `app/Console/Commands/UnificarSchemas.php`: “Os tokens do app não são copiados: os pacientes vão precisar entrar de novo.”
 - `contexto/slack/geral.md` (2022-11-08 21:12, Helena Duarte): “a recepção da Clínica Movimento me ligou: os lembretes estão saindo 3 horas adiantados”
 - `contexto/slack/geral.md` (2022-11-08 21:15, Helena Duarte): “e outras duas clínicas mandaram msg parecida à tarde”
 - `contexto/slack/geral.md` (2022-11-08 21:53, Juliana Prado): “a consulta usa o `now()` do Postgres, que roda em UTC, e o horário do agendamento tá gravado no horário de Brasília”

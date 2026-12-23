@@ -29,6 +29,8 @@ note as ambiente
   S3: adobe/s3mock
   WhatsApp e SMS: só no log,
   até serem configurados
+  Sentry: desligado, sem DSN
+  nginx e S3: HTTP, sem TLS
   ..
   Produção: ver docs/HLD.md
 end note

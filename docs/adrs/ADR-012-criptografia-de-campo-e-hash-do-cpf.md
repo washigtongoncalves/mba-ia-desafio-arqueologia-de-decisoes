@@ -18,7 +18,7 @@ O CPF dos pacientes era gravado em texto claro (`f29ed12`). O campo de notas cl�
 - **Criptografar CPF e notas clínicas campo a campo, na aplicação, com um hash do CPF para a busca**, a opção escolhida (`contexto/emails/2022-05-03-dpo-criptografia.md`).
 - **Ficar só com a criptografia de disco do banco.** Já estava ativa, e a DPO a considerou insuficiente. Essa criptografia protege de quem leva o disco ou um backup, e não “contra acesso pela aplicação nem contra consultas” (`contexto/emails/2022-05-03-dpo-criptografia.md`).
 - **Criptografar junto com a unificação ou depois dela.** A DPO não recomendou: “Não recomendo fazer as duas coisas ao mesmo tempo nem "criptografar depois".” (`contexto/emails/2022-05-03-dpo-criptografia.md`)
-- **Outras formas de criptografar campos**, como a criptografia do próprio PostgreSQL: Needs Input. Nenhuma aparece nas fontes (`contexto/emails/2022-05-03-dpo-criptografia.md`).
+- **Outras formas de criptografar campos:** Needs Input. Nenhuma aparece nas fontes (`contexto/emails/2022-05-03-dpo-criptografia.md`).
 
 ## Decisão
 
@@ -47,7 +47,7 @@ Seguir a orientação da DPO: “Vamos fazer a criptografia de CPF e notas clín
 ## Needs Input
 
 - Outras formas de criptografar os campos foram comparadas com o recurso do Laravel?
-- A conversão dos dados existentes terminou em todas as clínicas? Em 2022-05-20 faltava confirmar, com prazo em 2022-05-27 (`contexto/atas/2022-05-20-reuniao-tenancy.md`). Nenhuma fonte registra a confirmação.
+- A conversão dos dados existentes terminou em todas as clínicas? Em 2022-05-20 faltava confirmar, com prazo em 2022-05-27 (`contexto/atas/2022-05-20-reuniao-tenancy.md`). Nenhuma fonte registra a confirmação. Em 2022-06-28, o comando de conversão foi adaptado às tabelas unificadas (`827b1b7`), e ele continua no código (`app/Console/Commands/CriptografarDadosPacientes.php`). Isso não mostra se ainda havia dados a converter.
 
 ## Evidências
 
@@ -60,6 +60,7 @@ Seguir a orientação da DPO: “Vamos fazer a criptografia de CPF e notas clín
 - `98ff77d` (2022-05-12): hash e busca por CPF
 - `1896d92` (2022-05-17): comando que converte os dados existentes
 - `0b019de` (2022-05-24): testes da criptografia e do hash
+- `827b1b7` (2022-06-28): comando de conversão adaptado às tabelas unificadas
 
 ### Arquivos
 

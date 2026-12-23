@@ -324,7 +324,7 @@ Nenhum dos dois cita a AWS. A ligação com a migração vem do Slack.
 #### Lacunas
 
 - Por que a produção saiu da VPS. Em 2020 há queixas de Postgres apertado e de disco cheio, e o disco foi resolvido cinco dias depois. Ninguém liga nenhuma das duas à migração.
-- Que alternativas foram avaliadas: outro provedor, uma VPS maior ou outra forma de rodar na AWS.
+- Que alternativas foram avaliadas.
 - Quando a decisão foi tomada e por quem.
 - Que desvantagens foram consideradas na escolha. Registros posteriores mostram duas dificuldades: anexos e sessões ainda no disco do servidor quando a segunda instância entrou (Slack de 2021-08-10) e o limite de conexões do RDS (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
 
@@ -373,6 +373,7 @@ Data: 2021-08-10, a mesma conversa da 010. É outra decisão: outro dado, outro 
 
 #### Commits
 
+- `e4cf1d5` (2020-02-12): Redis entra no sistema, para a fila da 004. É a conexão que a sessão reaproveita
 - `4e96d46` (2021-08-17): sessão e cache passam de arquivo para Redis
 
 #### Arquivos
@@ -391,7 +392,7 @@ Data: 2021-08-10, a mesma conversa da 010. É outra decisão: outro dado, outro 
 
 #### Lacunas
 
-- Que alternativas foram avaliadas para a sessão, como guardá-la no banco ou prender o usuário a uma instância.
+- Que alternativas foram avaliadas para a sessão.
 - Que desvantagens foram consideradas. Nenhuma fonte cita uma. O postmortem de 2022 mostra a fila e as sessões no mesmo Redis.
 - Por que o cache foi para o Redis no mesmo commit. A conversa só fala da sessão.
 
@@ -405,6 +406,7 @@ Data: 2022-05-04, a do aceite de Rafael ao pedido que a DPO fez na véspera.
 - `98ff77d` (2022-05-12): coluna `cpf_hash` com HMAC-SHA256 e busca por CPF
 - `1896d92` (2022-05-17): comando que converte os dados existentes
 - `0b019de` (2022-05-24): testes
+- `827b1b7` (2022-06-28): comando de conversão adaptado às tabelas unificadas
 - `f29ed12` (2019-04-16), `fb963ec` (2019-04-18) e `81630eb` (2020-04-15), a situação anterior: CPF em texto claro, coluna de notas clínicas que a tela só passa a preencher em `1be1d22`, e busca só por nome
 
 #### Arquivos

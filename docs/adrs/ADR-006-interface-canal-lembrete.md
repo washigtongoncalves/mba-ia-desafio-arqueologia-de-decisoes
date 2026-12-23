@@ -32,7 +32,7 @@ O e-mail “vira só uma implementação dela”, o SMS é outra, e “quando vi
 
 ### Negativas
 
-- As clínicas não podiam escolher o canal, um limite aceito na própria conversa (`contexto/slack/arquitetura.md`, 2020-03-10 10:27, Rafael Lima).
+- As clínicas não podiam escolher o canal, um limite aceito na própria conversa (`contexto/slack/arquitetura.md`, 2020-03-10 10:27, Rafael Lima). Em 2023, com a [ADR-014](ADR-014-whatsapp-como-canal-principal.md), o canal único da configuração deu lugar a uma sequência de dois canais, também igual para todas as clínicas (`16d93d2`).
 - A primeira versão da interface não informava se o canal podia atender o paciente. Sem e-mail ou telefone cadastrado, o canal não enviava nada, e o job marcava o lembrete como enviado mesmo assim (`850b301`, `8aad430`). O método `aceita`, que responde a essa pergunta, só veio com o WhatsApp, e todas as implementações tiveram de mudar (`16d93d2`).
 - Todos os canais recebem o mesmo texto simples. O modelo de e-mail em HTML foi removido quando a interface entrou (`850b301`).
 - Desvantagens discutidas na época, além do canal único: Needs Input. Os dois itens anteriores vêm do código, e não de uma conversa.

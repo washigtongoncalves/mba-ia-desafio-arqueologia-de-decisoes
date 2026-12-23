@@ -16,7 +16,7 @@ A decisão só aparece depois de executada. Ela é anterior a 2021-05-11, se o c
 ## Opções consideradas
 
 - **AWS, com banco e Redis gerenciados**, a opção escolhida (`contexto/slack/arquitetura.md`, 2021-06-07 09:35, Rafael Lima).
-- **Outras opções:** Needs Input. Nenhuma fonte diz se o time avaliou uma VPS maior, outro provedor ou outra forma de rodar na AWS.
+- **Outras opções:** Needs Input. Nenhuma fonte diz se o time avaliou alternativas.
 
 ## Decisão
 
@@ -33,7 +33,7 @@ Motivo: Needs Input. A mensagem comunica o resultado e não explica a escolha.
 
 ### Negativas
 
-- Os anexos e as sessões ainda ficavam no disco do servidor. Com duas instâncias, anexos deram erro 404 e usuários foram deslogados, e a segunda instância foi retirada no mesmo dia (`contexto/slack/arquitetura.md`, 2021-08-10 10:51, Thiago Fonseca). As correções estão na [ADR-010](ADR-010-anexos-no-s3-com-url-pre-assinada.md) e na [ADR-011](ADR-011-sessoes-no-redis.md).
+- Os anexos e as sessões ainda ficavam no disco do servidor. Com duas instâncias, anexos deram erro 404 e usuários foram deslogados, e a segunda instância saiu no dia seguinte à entrada dela (`contexto/slack/arquitetura.md`, 2021-08-10 10:51, Thiago Fonseca). As correções estão na [ADR-010](ADR-010-anexos-no-s3-com-url-pre-assinada.md) e na [ADR-011](ADR-011-sessoes-no-redis.md).
 - Em 2022, com um schema por clínica ([ADR-003](ADR-003-um-schema-por-clinica.md)), “o limite de conexões do RDS já é uma preocupação hoje” (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
 - Desvantagens consideradas na época da escolha: Needs Input. As duas anteriores só aparecem em registros posteriores.
 

@@ -7,7 +7,7 @@
 
 ## Contexto
 
-Os exames e documentos que a recepção envia ficavam no disco do servidor da aplicação (`33e9bfb`). Em agosto de 2021, a aplicação passou a rodar em duas instâncias atrás de um balanceador, cada uma com o seu disco.
+Os exames e documentos que a recepção envia ficavam no disco do servidor da aplicação (`33e9bfb`). Em agosto de 2021, já na AWS ([ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)), a aplicação passou a rodar em duas instâncias atrás de um balanceador, cada uma com o seu disco.
 
 No dia seguinte, uma clínica reclamou que um exame enviado de manhã dava erro 404 ao abrir. A causa: “upload caiu numa instância e o download na outra” (`contexto/slack/arquitetura.md`, 2021-08-10 10:45, Juliana Prado). O time voltou para uma instância até resolver.
 

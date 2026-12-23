@@ -24,14 +24,13 @@ Esta é a ordem de leitura que sugiro:
 | 4 | Diagramas C4: [contexto](docs/c4/horalis-c1.puml), [containers](docs/c4/horalis-c2.puml) e [componentes](docs/c4/horalis-c3.puml) | O mesmo sistema do HLD, em três níveis |
 | 5 | [Processo](docs/adrs/processo/) | Como cheguei aqui: [diário](docs/adrs/processo/diario.md), [base de evidências](docs/adrs/processo/evidencias.md) e [saída do plugin de ADRs](docs/adrs/processo/mapeamento/), sem correções |
 
-Com pouco tempo, leia o índice e três ADRs. A [003](docs/adrs/ADR-003-um-schema-por-clinica.md) e a [013](docs/adrs/ADR-013-schema-unico-com-tenant-id.md) contam a maior mudança de rumo do sistema. A [009](docs/adrs/ADR-009-migracao-da-vps-para-a-aws.md) é a que tem mais perguntas sem resposta.
+Com pouco tempo, leia o índice e três ADRs. A [003](docs/adrs/ADR-003-um-schema-por-clinica.md) e a [013](docs/adrs/ADR-013-schema-unico-com-tenant-id.md) contam a maior mudança de rumo do sistema. A [009](docs/adrs/ADR-009-migracao-da-vps-para-a-aws.md) mostra como tratei o que as fontes não respondem: faltam o motivo, as alternativas e quem decidiu.
 
-O GitHub mostra os arquivos PlantUML como texto. Com Docker, estes comandos, executados na raiz do repositório, geram as imagens em `/tmp/c4`:
+O GitHub mostra os arquivos PlantUML como texto. As imagens estão ao lado deles: [contexto](docs/c4/horalis-c1.png), [containers](docs/c4/horalis-c2.png) e [componentes](docs/c4/horalis-c3.png). Se um diagrama mudar, este comando, executado na raiz do repositório, gera as três de novo com Docker:
 
 ```bash
-mkdir -p /tmp/c4
-docker run --rm -u $(id -u):$(id -g) -v "$PWD/docs/c4:/c4:ro" -v /tmp/c4:/out \
-  plantuml/plantuml:1.2026.10 -tpng -o /out "/c4/*.puml"
+docker run --rm -u $(id -u):$(id -g) -v "$PWD/docs/c4:/c4" \
+  plantuml/plantuml:1.2026.10 -tpng "/c4/*.puml"
 ```
 
 ## Ferramentas de IA
@@ -41,7 +40,7 @@ docker run --rm -u $(id -u):$(id -g) -v "$PWD/docs/c4:/c4:ro" -v /tmp/c4:/out \
 | Claude Code | Ferramenta principal. Leu as fontes, escreveu os textos, os diagramas e o script de conferência, e verificou os apontamentos dos revisores |
 | Skill `grill-with-docs` | Me entrevistou no planejamento, até não sobrar decisão em aberto |
 | Plugin `adrs-management`, do professor | Segunda opinião sobre quais decisões mereciam ADR, com os comandos `/adr-map` e `/adr-identify` |
-| Subagentes do Claude Code sem o contexto da conversa | Revisaram cada tarefa contra as fontes, sem saber as conclusões de quem escreveu |
+| Subagentes do Claude Code sem o contexto da conversa | Revisaram cada tarefa contra as fontes e fizeram a auditoria final, sem saber as conclusões de quem escreveu |
 | Skill `/pr` | Modelo do texto dos pull requests |
 
 O gerador de C4 do professor não foi usado. Ele parte de um documento de projeto de funcionalidade (FDD), que este repositório não tem.
@@ -61,8 +60,8 @@ O planejamento virou uma [issue principal](https://github.com/washigtongoncalves
 | [7. Índice](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/pull/19) | ADRs prontas e commits dos descartados | Linha do tempo, relações e descartes |
 | [8. HLD](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/pull/20) | Código atual, lido de novo | Retrato do sistema de hoje e riscos |
 | [9. C4](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/pull/21) | HLD e código atual | Três diagramas |
-| 10. README | Diário | Este arquivo |
-| [11. Auditoria final](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/issues/12) | Toda a entrega | Pendente. Cinco subagentes vão conferir os critérios, um a um |
+| [10. README](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/pull/22) | Diário | Este arquivo |
+| [11. Auditoria final](https://github.com/washigtongoncalves/mba-ia-desafio-arqueologia-de-decisoes/issues/12) | Toda a entrega, num clone novo | Cinco subagentes conferiram os 26 critérios do enunciado, um a um. Um foi reprovado e corrigido: faltava a relação entre a ADR-011 e a ADR-004 |
 
 As tarefas 1 a 10 seguiram o mesmo ciclo:
 
@@ -115,7 +114,7 @@ O [diário](docs/adrs/processo/diario.md) registra os erros percebidos em cada t
 
 - **O que afirmou:** cada decisão da primeira lista tinha um commit como prova.
 - **Como apareceu:** perguntei em que informações a lista se baseava. Ao refazer o caminho, a IA viu que faltava a prova da ida para a AWS.
-- **Evidência:** `69b2887` só configura proxy e log, e `cad4e26` só remove os scripts do servidor antigo. Nenhum cita a AWS. Quem conta a migração é uma mensagem em `contexto/slack/arquitetura.md`, de 2021-06-07.
+- **Evidência:** `69b2887` só configura proxy e log, e `cad4e26` só remove os scripts e as instruções de deploy do servidor antigo. Nenhum cita a AWS. Quem conta a migração é uma mensagem em `contexto/slack/arquitetura.md`, de 2021-06-07.
 - **Correção:** na [ADR-009](docs/adrs/ADR-009-migracao-da-vps-para-a-aws.md), os commits aparecem só como indício, e o motivo e as alternativas ficaram como `Needs Input`.
 
 ### Tratou como atual uma configuração já desfeita
@@ -139,7 +138,7 @@ O [diário](docs/adrs/processo/diario.md) registra os erros percebidos em cada t
 - **Evidência:** a resposta foi 500. A rota está num grupo que abre a sessão no Redis antes de chegar nela (`app/Providers/RouteServiceProvider.php` e `app/Http/Kernel.php`). A IA repetiu o teste, com o mesmo resultado.
 - **Correção:** o risco 17 do [HLD](docs/HLD.md#operação-1) separa o que acontece sem o banco e sem o Redis.
 
-Nas 14 ADRs, os revisores não acharam motivo nem alternativa inventados. Os erros foram mais sutis: uma ressalva perdida, uma estimativa contada como resultado, um problema deduzido de um commit, algo antigo descrito como atual. Quase todos apareceram quando outro leitor abriu a fonte de novo.
+Nas 14 ADRs, os revisores não acharam motivo inventado. A auditoria final tirou de três delas exemplos de alternativas que nenhuma fonte cita, embora estivessem marcados como `Needs Input`. Os outros erros foram mais sutis: uma ressalva perdida, uma estimativa contada como resultado, um problema deduzido de um commit, algo antigo descrito como atual, uma dependência esquecida. Quase todos apareceram quando outro leitor abriu a fonte de novo.
 
 ## Como conferir
 
