@@ -676,3 +676,72 @@ Na releitura final, o título do risco 12 foi reescrito: ele dizia que o SMS só
 - **Correção:** os números entraram com a data de cada um, e o `Needs Input` ficou só com o que falta.
 
 Lição para as próximas tarefas: antes de escrever `Needs Input`, buscar de novo nas fontes. E, quando der, executar o que se afirma sobre comportamento, porque a leitura de um arquivo só não mostra o que roda antes dele.
+
+## T9: diagramas C4 (2026-12-22)
+
+Os três diagramas estão em `docs/c4/`, um por nível: `docs/c4/horalis-c1.puml`, `docs/c4/horalis-c2.puml` e `docs/c4/horalis-c3.puml`. O HLD ganhou uma frase com os links.
+
+### Como foi feito
+
+1. Pessoas, sistemas externos, containers e componentes vieram do HLD.
+2. As setas do C3 vieram de uma nova leitura do código: controllers, middleware, listeners, comandos, job, models e rotas.
+3. O C1 foi compilado antes de escrever os outros dois.
+4. Depois de cada mudança, os três foram compilados, renderizados em PNG e abertos para leitura.
+
+O gerador de C4 do professor não foi usado. Ele parte de um FDD, que não existe aqui, e também gera o nível 4 e um arquivo de análise, que o desafio não pede. O prompt dele foi lido como referência de formato.
+
+### Prompt
+
+```text
+Fiz o merge, pode seguir com a T9
+```
+
+O plano dos diagramas já estava aprovado desde o planejamento: containers lógicos no C2 e 11 componentes no C3, com uma nota sobre onde cada um roda.
+
+### Prompt da revisão
+
+```text
+Confira cada elemento e CADA relação dos três diagramas contra o código no HEAD [...]. Uma seta
+existe se o código mostra a dependência, no sentido desenhado e com o rótulo e a tecnologia certos.
+Procure também relações, pessoas, containers, sistemas externos ou componentes que existem hoje
+e faltam.
+```
+
+### Revisão por subagente sem contexto
+
+O revisor conferiu todas as setas e não encontrou nenhuma invertida, nem nada que deixou de existir. Apontou 4 omissões, 4 imprecisões, 4 dúvidas e 7 pontos de legibilidade. Conferi cada um no código e, quando dependia do framework, no Laravel instalado na imagem da aplicação. As correções não passaram por uma segunda revisão.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | C3 sem a seta dos comandos para o PostgreSQL | Acrescentada |
+| 2 | C3 sem a gravação dos jobs que falharam, que o C2 mostra | Acrescentada |
+| 3 | O limite de requisições também vale no login do paciente | Rótulo corrigido |
+| 4 | Faltava a trava do agendador no Redis | Acrescentada no C2 e no C3 |
+| 5 | A nota do C2 dizia que toda versão vinha do compose | Nota reescrita |
+| 6 | A fronteira do C3 não dizia a que containers do C2 corresponde | Os três containers entraram no nome |
+| 7 | O login do paciente também busca a clínica | Rótulo corrigido |
+| 8 | O hash do CPF também recusa cadastro repetido | Rótulo corrigido |
+| 9 | No ambiente local, os lembretes só vão para o log | Acrescentado na nota do C2 |
+| 10 | O `/health` não aparece no C3 | Mantido fora: é uma rota de texto fixo, sem componente. Está no HLD |
+| 11 | O HLD cita o token na API v1 e na Autenticação | Mantido: a rota é da API, e o C3 a mostra no componente que faz o trabalho |
+| 12 | As validações do painel consultam o banco sem passar pelos models | Mantido fora: é detalhe da validação do Laravel, e a seta do painel já diz que ele lê dados |
+| 13 a 15 | Setas do C3 cruzadas e rótulos ambíguos | O C3 passou a ser lido da esquerda para a direita |
+| 16 e 17 | Rótulos do C2 cortados por uma seta ou sobre a borda | Mantidos: continuam legíveis |
+| 18 | A nota geral do C2 parecia falar só do S3 | Nota solta |
+| 19 | Legenda em inglês | Traduzida |
+
+### Erros da IA
+
+#### Desenhou os models como único caminho até o banco
+
+- **O que afirmou:** no C3, a única seta que chegava ao PostgreSQL saía dos models.
+- **Como apareceu:** o revisor comparou o C3 com o C2 e abriu o comando de criptografia.
+- **Evidência:** `app/Console/Commands/CriptografarDadosPacientes.php` lê e grava com `DB::table`, sem model. A fila do Laravel também grava direto na tabela `failed_jobs`, definida em `config/queue.php`.
+- **Correção:** entraram as duas setas. O primeiro caso importa mais, porque uma consulta fora dos models não recebe o filtro por clínica, assunto do risco 1 do HLD.
+
+#### Deu uma única fonte para informações de vários arquivos
+
+- **O que afirmou:** uma nota no C2 dizia que versões e protocolos vinham do `docker-compose.yml`.
+- **Como apareceu:** o revisor procurou cada versão no arquivo.
+- **Evidência:** o PHP 8.2 está em `docker/Dockerfile`, o Laravel 10 em `composer.json`, o FastCGI em `docker/nginx/default.conf` e o HTTPS dos canais em `app/Lembretes/Canais/`.
+- **Correção:** a nota agora só diz o que é próprio do ambiente do repositório.

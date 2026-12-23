@@ -1,0 +1,65 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+UpdateLegendTitle("Legenda")
+UpdateElementStyle("person", $legendText="pessoa")
+UpdateElementStyle("external_system", $legendText="sistema externo")
+UpdateBoundaryStyle("system", $type="sistema", $legendText="limite do sistema")
+
+title Horalis: containers (C2)
+
+Person(equipe, "Equipe da clínica", "Recepção, profissionais e administradores")
+Person(paciente, "Paciente", "Marca consultas e recebe lembretes")
+
+System_Ext(app_paciente, "App do paciente", "Cliente da API. O código não está neste repositório")
+
+System_Boundary(horalis, "Horalis") {
+    Container(nginx, "nginx", "nginx 1.27", "Recebe as requisições, entrega os arquivos públicos e repassa o resto para a aplicação")
+    Container(app, "app", "PHP 8.2 (FPM), Laravel 10", "Painel em Blade e API v1")
+    Container(scheduler, "scheduler", "PHP 8.2, Laravel 10, schedule:work", "Mesma imagem do app. Procura consultas sem lembrete a cada 10 minutos")
+    Container(worker, "worker", "PHP 8.2, Laravel 10, queue:work", "Mesma imagem do app. Executa os jobs das filas notificacoes e default")
+    ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Dados de todas as clínicas, separados pela coluna tenant_id")
+    ContainerDb(redis, "Redis", "Redis 7.2", "Fila, sessões do painel e cache")
+    ContainerDb(s3, "Armazenamento S3", "API do S3", "Arquivos dos anexos")
+}
+
+note as ambiente
+  Ambiente do repositório
+  S3: adobe/s3mock
+  WhatsApp e SMS: só no log,
+  até serem configurados
+  ..
+  Produção: ver docs/HLD.md
+end note
+
+System_Ext(whatsapp, "WhatsApp Cloud API", "Serviço da Meta. Canal principal dos lembretes")
+System_Ext(twilio, "Twilio", "Envia o lembrete por SMS quando o WhatsApp não pode ser usado ou falha")
+System_Ext(sentry, "Sentry", "Recebe os erros da aplicação")
+
+Rel(paciente, app_paciente, "Vê horários e consultas, marca, remarca e cancela", "aplicativo")
+Rel(equipe, nginx, "Usa o painel", "HTTP, HTML")
+Rel(app_paciente, nginx, "Chama a API v1", "HTTP, JSON")
+Rel(equipe, s3, "Baixa anexos", "HTTP, URL pré-assinada")
+
+Rel(nginx, app, "Repassa as requisições", "FastCGI")
+Rel(app, postgres, "Lê e grava", "SQL")
+Rel(app, redis, "Guarda sessões e conta requisições da API", "protocolo do Redis")
+Rel(app, s3, "Grava anexos", "HTTP, API do S3")
+
+Rel(scheduler, postgres, "Lê clínicas e consultas", "SQL")
+Rel(scheduler, redis, "Enfileira e marca os lembretes, trava execuções simultâneas", "protocolo do Redis")
+Rel(worker, redis, "Retira jobs da fila", "protocolo do Redis")
+Rel(worker, postgres, "Lê a consulta e grava o envio e os jobs que falharam", "SQL")
+
+Rel(worker, whatsapp, "Envia lembretes", "HTTPS, JSON")
+Rel(worker, twilio, "Envia lembretes", "HTTPS, formulário")
+Rel(app, sentry, "Envia erros", "HTTPS")
+Rel(worker, sentry, "Envia erros", "HTTPS")
+Rel(scheduler, sentry, "Envia erros", "HTTPS")
+
+Rel_Back(paciente, whatsapp, "Entrega o lembrete", "WhatsApp")
+Rel_Back(paciente, twilio, "Entrega o lembrete", "SMS")
+
+SHOW_LEGEND()
+@enduml

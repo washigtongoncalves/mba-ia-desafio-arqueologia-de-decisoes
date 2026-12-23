@@ -1,0 +1,91 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+LAYOUT_LEFT_RIGHT()
+UpdateLegendTitle("Legenda")
+UpdateElementStyle("external_system", $legendText="sistema externo")
+UpdateElementStyle("component", $legendText="componente")
+UpdateBoundaryStyle("container", $legendText="limite do container")
+
+title Horalis: componentes da aplicação (C3)
+
+Container(nginx, "nginx", "nginx 1.27", "Repassa as requisições do painel e da API")
+
+Container_Boundary(aplicacao, "Aplicação Laravel (app, scheduler e worker)") {
+    Component(auth, "Autenticação", "LoginController, AuthController, Sanctum", "Sessão para a equipe e token para o paciente")
+    Component(painel, "Painel", "Controllers e views Blade", "Telas da equipe: agenda, agendamentos, pacientes, profissionais e lista de espera")
+    Component(api, "API v1", "Controllers JSON", "Horários e agendamentos para o app do paciente")
+    Component(tenancy, "Identificação e escopo da clínica", "Middleware IdentificarTenant, TenantContext, TenantScope", "Descobre a clínica da requisição e filtra as consultas ao banco por ela")
+    Component(disponibilidade, "Disponibilidade", "Classe PHP", "Calcula horários livres, conflitos, bloqueios e feriados")
+    Component(anexos, "Anexos", "ArmazenamentoAnexos, Flysystem", "Grava o arquivo e gera a URL temporária de download")
+    Component(hash, "Hash do CPF", "HMAC SHA-256", "Gera o valor que permite buscar por CPF sem abrir a criptografia")
+    Component(eventos, "Eventos de status e lista de espera", "Evento e listeners do Laravel", "Registra cada mudança de status no log e marca a lista de espera no cancelamento")
+    Component(models, "Models Eloquent", "Eloquent", "Entidades, relacionamentos e criptografia dos campos")
+    Component(comandos, "Comandos agendados", "Artisan, agendador do Laravel", "Procura as consultas das próximas 24 horas e enfileira os lembretes")
+    Component(lembretes, "Lembretes", "Job, CanalLembrete, cliente HTTP do Laravel", "Monta a mensagem, escolhe o canal e envia")
+}
+
+note as execucao
+  Onde cada componente roda
+  Comandos agendados: scheduler
+  Lembretes: worker
+  Models Eloquent: nos três
+  Os outros: app
+  ..
+  À mão, na linha de comando:
+  relatorios:faltas
+  pacientes:criptografar
+end note
+
+ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Dados das clínicas")
+ContainerDb(redis, "Redis", "Redis 7.2", "Fila, sessões e cache")
+ContainerDb(s3, "Armazenamento S3", "API do S3", "Arquivos dos anexos")
+
+System_Ext(whatsapp, "WhatsApp Cloud API", "Canal principal dos lembretes")
+System_Ext(twilio, "Twilio", "Lembrete por SMS")
+System_Ext(sentry, "Sentry", "Recebe os erros da aplicação")
+
+Rel(nginx, auth, "Login da equipe e token do paciente", "FastCGI")
+Rel(nginx, painel, "Requisições do painel", "FastCGI")
+Rel(nginx, api, "Requisições da API", "FastCGI")
+
+Rel(painel, auth, "Exige sessão", "middleware auth")
+Rel(api, auth, "Exige token", "middleware auth:sanctum")
+Rel(painel, tenancy, "Identifica a clínica", "middleware tenant")
+Rel(api, tenancy, "Identifica a clínica", "middleware tenant")
+Rel(auth, tenancy, "Define a clínica no login do paciente")
+Rel(painel, disponibilidade, "Confere bloqueio e conflito")
+Rel(api, disponibilidade, "Busca horários livres e confere conflito")
+Rel(painel, anexos, "Envia e baixa anexos")
+Rel(painel, hash, "Busca por CPF e recusa CPF repetido")
+Rel(painel, models, "Lê e grava")
+Rel(api, models, "Lê e grava")
+
+Rel(auth, models, "Busca usuário, clínica e paciente, grava o token")
+Rel(tenancy, models, "Busca a clínica")
+Rel_Back(tenancy, models, "Aplica o filtro por tenant_id")
+Rel(disponibilidade, models, "Lê agenda e bloqueios")
+Rel(anexos, models, "Registra o anexo")
+Rel(models, hash, "Gera o hash ao gravar o CPF")
+Rel(models, eventos, "Avisa a mudança de status", "evento síncrono")
+Rel_Back(models, eventos, "Marca a lista de espera")
+
+Rel(comandos, models, "Lê clínicas e consultas")
+Rel(comandos, hash, "Gera o hash dos CPFs antigos")
+Rel(comandos, lembretes, "Cria o job do lembrete")
+Rel(lembretes, models, "Lê a consulta e grava o envio")
+
+Rel(models, postgres, "Lê e grava", "SQL")
+Rel(comandos, postgres, "Criptografa os dados antigos", "SQL")
+Rel(lembretes, postgres, "Grava os jobs que falharam", "SQL")
+Rel(auth, redis, "Guarda a sessão da equipe e conta os logins do app", "protocolo do Redis")
+Rel(api, redis, "Conta requisições", "protocolo do Redis")
+Rel(comandos, redis, "Enfileira e marca os lembretes, trava execuções simultâneas", "protocolo do Redis")
+Rel(lembretes, redis, "Retira jobs da fila", "protocolo do Redis")
+Rel(anexos, s3, "Grava o arquivo", "HTTP, API do S3")
+Rel(lembretes, whatsapp, "Envia", "HTTPS, JSON")
+Rel(lembretes, twilio, "Envia", "HTTPS, formulário")
+Rel(aplicacao, sentry, "Envia erros", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
