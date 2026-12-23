@@ -1,9 +1,9 @@
 # ADR-003: Um schema do PostgreSQL por clínica
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Data:** 2019-04-02
 - **Decisores:** Helena Duarte, Rafael Lima, Juliana Prado
-- **Relações:** depends on [ADR-001](ADR-001-postgresql-como-banco-de-dados.md)
+- **Relações:** superseded by [ADR-013](ADR-013-schema-unico-com-tenant-id.md); depends on [ADR-001](ADR-001-postgresql-como-banco-de-dados.md)
 
 ## Contexto
 
