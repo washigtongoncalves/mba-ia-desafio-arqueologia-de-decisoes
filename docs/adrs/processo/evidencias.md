@@ -248,7 +248,7 @@ Data: 2021-02-17, a da conversa.
 #### Divergências
 
 - `docs/ARQUITETURA.md` previa “App do paciente em React Native, consumindo uma API GraphQL.” A conversa de 2021 propõe REST sem mencionar esse plano.
-- A conversa de 2021-02-17 assume que o contrato não pode quebrar. Em `5da94bb` (2021-10-05), a resposta da v1 perde os campos `profissional_id` e `servico_id`, trocados por objetos `profissional` e `servico`. Em `1cd87ff` (2021-07-13), a lista de agendamentos passa a ser paginada. Também mudaram respostas de erro: horário ocupado passa de 422 para 409 em `7be0a67` (2021-04-06), cancelar agendamento alheio passa de 403 para 404 em `c982411` (2024-10-08), e marcar fora da agenda do profissional passa a dar 422 em `8cd4f7d` (2025-02-18). A URL continuou `/api/v1`. O app não está no repositório, então o efeito nele não dá para conferir.
+- A conversa de 2021-02-17 assume que o contrato não pode quebrar. Em `5da94bb` (2021-10-05), a resposta da v1 perde os campos `profissional_id` e `servico_id`, trocados por objetos `profissional` e `servico`. Em `1cd87ff` (2021-07-13), a lista de agendamentos passa a ser paginada. Também mudaram respostas de erro: horário ocupado passa de 422 para 409 em `7be0a67` (2021-04-06), cancelar agendamento alheio passa de 403 para 404 em `c982411` (2024-10-08), marcar fora da agenda do profissional, antes aceito, passa a dar 422 em `8cd4f7d` (2025-02-18), e consultar horários de data passada, antes aceito, também, em `9b91cf8` (2025-06-10). A URL continuou `/api/v1`. O app não está no repositório, então o efeito nele não dá para conferir.
 
 #### Lacunas
 
@@ -313,6 +313,7 @@ Nenhum dos dois cita a AWS. A ligação com a migração vem do Slack.
 - `contexto/atas/2019-04-02-kickoff-tecnico.md` (2019-04-02), ponto de partida: “Hospedagem: uma VPS contratada pelo Rafael; ele cuida do servidor e dos backups.”
 - `contexto/slack/arquitetura.md` (2020-05-06 14:20, Marcos Teixeira), situação da VPS um ano antes: “o disco da VPS tá em 85%, quem cuida dos backups?”
 - `contexto/slack/arquitetura.md` (2020-05-11 09:10, Rafael Lima), desfecho: “limpei, 52% agora”
+- `contexto/emails/2022-05-03-dpo-criptografia.md` (2022-05-03), estado em 2022: “o banco na AWS já está com criptografia de disco ativada”
 - `contexto/slack/arquitetura.md` (2021-08-10 09:12, Thiago Fonseca), o que veio dois meses depois: “subi ontem no fim do dia a segunda instância da aplicação atrás do balanceador”
 
 #### Divergências
@@ -325,7 +326,7 @@ Nenhum dos dois cita a AWS. A ligação com a migração vem do Slack.
 - Por que a produção saiu da VPS. Em 2020 há queixas de Postgres apertado e de disco cheio, e o disco foi resolvido cinco dias depois. Ninguém liga nenhuma das duas à migração.
 - Que alternativas foram avaliadas: outro provedor, uma VPS maior ou outra forma de rodar na AWS.
 - Quando a decisão foi tomada e por quem.
-- Que desvantagens a mudança trouxe. Nenhuma fonte as avalia.
+- Que desvantagens foram consideradas na escolha. Registros posteriores mostram duas dificuldades: anexos e sessões ainda no disco do servidor quando a segunda instância entrou (Slack de 2021-08-10) e o limite de conexões do RDS (`contexto/atas/2022-05-20-reuniao-tenancy.md`).
 
 ### 010 Anexos no S3 com URL pré-assinada
 
@@ -337,6 +338,10 @@ Data: 2021-08-10, a da conversa.
 - `72295a3` (2021-08-10): dependência do S3 e serviço local no compose
 - `1eec607` (2021-08-11): upload para o S3 e download por URL temporária de 10 minutos
 - `220dd2e` (2021-08-12): comando que copia os anexos locais
+- `6ac7756` (2021-08-24): o envio passa a informar o tipo do arquivo. O commit não descreve o problema
+- `d7a7363` (2022-08-09): remove o comando de cópia
+
+Em `33e9bfb`, o download usava o nome original do arquivo. Em `1eec607`, o link é gerado só com o caminho, que tem um identificador no lugar do nome.
 
 #### Arquivos
 
@@ -387,7 +392,7 @@ Data: 2021-08-10, a mesma conversa da 010. É outra decisão: outro dado, outro 
 #### Lacunas
 
 - Que alternativas foram avaliadas para a sessão, como guardá-la no banco ou prender o usuário a uma instância.
-- Que desvantagens foram consideradas. Nenhuma fonte cita uma.
+- Que desvantagens foram consideradas. Nenhuma fonte cita uma. O postmortem de 2022 mostra a fila e as sessões no mesmo Redis.
 - Por que o cache foi para o Redis no mesmo commit. A conversa só fala da sessão.
 
 ### 012 Criptografia de campo e hash do CPF
