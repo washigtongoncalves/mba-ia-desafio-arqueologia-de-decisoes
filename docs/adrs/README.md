@@ -12,7 +12,7 @@ Uma ADR (Architecture Decision Record) registra uma decisão de arquitetura: o c
 - **Data:** o dia da conversa que fechou a decisão. Quando essa conversa não existe nas fontes, vale o registro mais próximo: o commit inicial na 001, o anúncio da migração concluída na 009 e o anúncio do novo canal na 014.
 - **`Needs Input`:** as fontes não respondem, e a ADR diz qual pergunta falta responder.
 
-Para saber como o sistema é hoje, comece pelas `Accepted`. A 005 continua em vigor, mas precisa ser lida com a 014, que a emenda.
+Para saber quais decisões valem hoje, comece pelas `Accepted`. O retrato do sistema atual está no [HLD](../HLD.md). A 005 continua em vigor, mas precisa ser lida com a 014, que a emenda.
 
 ## Linha do tempo
 
@@ -61,6 +61,7 @@ flowchart LR
     ADR007 -->|depends on| ADR002
     ADR008 -->|depends on| ADR007
     ADR010 -->|depends on| ADR009
+    ADR011 -->|depends on| ADR004
     ADR011 -->|depends on| ADR009
     ADR013 -->|depends on| ADR012
     ADR014 -->|depends on| ADR006
@@ -93,7 +94,7 @@ Cada candidato abaixo falhou em pelo menos um. A última coluna diz em qual.
 | Horários gravados em hora local, sem fuso | `9657955`, `fb963ec`, `3b304c1`, `a00525b`, `81c9949`; `app/Http/Resources/AgendamentoResource.php`; `contexto/slack/geral.md` (2022-11-08 21:53, Juliana Prado): “o horário do agendamento tá gravado no horário de Brasília” | Não é **estrutural**: é uma convenção de formato. Ela aparece também no fuso de cada clínica e nas datas que a API troca com o app, mas não cria componente nem define como eles se ligam. É o caso mais próximo de virar ADR: dura desde 2019 e contribuiu para um incidente em 2022, quando um comando comparou esses horários com a hora em UTC (consequências da 013). Nenhuma fonte discute a escolha. |
 | Trava contra agendamento duplo na API | `7be0a67`; `docs/ARQUITETURA.md`: “Não deixamos dois agendamentos do mesmo profissional se sobreporem.” | Não é **estrutural**: é uma correção dentro de um método da API, para uma regra que já existia. |
 | Serviço `Disponibilidade` e cálculo de horários livres a cada consulta | `c1f87bc`, `e3b2252`, `8cd4f7d` | Não é **estrutural**: o cálculo é a lógica da funcionalidade, e o serviço de 2025 reúne esse cálculo, que estava na API, e as checagens repetidas no painel e na API. A recusa de marcação fora da agenda, que veio junto, está na 007. |
-| Evento `AgendamentoStatusAlterado` | `8aad4ed`, `9c5c3ab`, `3f24942` | Não é **estrutural**: organiza o código por dentro, com um recurso padrão do Laravel. Nenhum rastro discute a escolha. |
+| Evento `AgendamentoStatusAlterado` | `8aad4ed`, `9c5c3ab`, `3f24942` | Não é **estrutural**: organiza o código por dentro, com um recurso padrão do Laravel. O registro no log e a marcação da lista de espera usam o evento, dentro da mesma aplicação e da mesma requisição. Nenhum rastro discute a escolha. |
 | Eloquent como acesso a dados | `c5c258b` | Não é **evidente**: vem com o Laravel, e o porquê é o da 002. O que passou a depender dele está na 012 e na 013. |
 | Sentry para erros | `2bc64ae` | Não é **estrutural**: a aplicação envia as exceções a partir de um ponto só, `app/Exceptions/Handler.php`, e nenhuma outra parte depende disso. |
 | Atualizações de Laravel, PHP, PostgreSQL e Redis | `5f57d55`, `2069974`, `ea99585`, `9cae2ef`, `3962b4f`, `40d1dc9`, `c83bd4a`; `contexto/slack/arquitetura.md` (2023-07-05 10:00, Rafael Lima): “laravel 10 + php 8.2 rodando em staging” | Não é **estrutural**: as peças continuam as mesmas, em versão nova. O `40d1dc9` também mudou a imagem Docker e a configuração de proxy, e nenhum rastro trata isso como decisão. A do proxy está na 009. |

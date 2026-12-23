@@ -84,6 +84,7 @@ As fontes são `docker-compose.yml`, `docker/Dockerfile`, `docker/nginx/default.
 
 | Sistema | Uso | Onde |
 |---|---|---|
+| App do paciente | Cliente da API. O código dele não está neste repositório | `routes/api.php` |
 | WhatsApp Cloud API (Meta) | Canal principal dos lembretes ([ADR-014](adrs/ADR-014-whatsapp-como-canal-principal.md)) | `app/Lembretes/Canais/WhatsAppCloud.php` |
 | Twilio | Lembrete por SMS, quando o WhatsApp não pode ser usado ou falha ([ADR-005](adrs/ADR-005-lembretes-por-sms-via-twilio.md)) | `app/Lembretes/Canais/SmsTwilio.php` |
 | Sentry | Registro de erros | `app/Exceptions/Handler.php`, `config/sentry.php` |
@@ -119,11 +120,11 @@ Estes são os componentes do código da aplicação. A última coluna diz em que
 | Anexos | Grava no S3 e gera a URL temporária de download ([ADR-010](adrs/ADR-010-anexos-no-s3-com-url-pre-assinada.md)) | `app/Anexos/ArmazenamentoAnexos.php` | app |
 | Hash do CPF | Gera o valor que permite buscar por CPF sem abrir a criptografia ([ADR-012](adrs/ADR-012-criptografia-de-campo-e-hash-do-cpf.md)) | `app/Criptografia/HashCpf.php` | app e linha de comando |
 | Eventos de status e lista de espera | Registra no log cada mudança de status e, no cancelamento, marca as entradas da lista de espera | `app/Events/`, `app/Listeners/` | app |
-| Comandos agendados | Procura as consultas das próximas 24 horas e enfileira os lembretes | `app/Console/` | scheduler |
+| Comandos Artisan | O agendado procura as consultas das próximas 24 horas e enfileira os lembretes. Outros dois são manuais | `app/Console/` | scheduler e linha de comando |
 | Lembretes | Monta a mensagem, escolhe o canal e envia ([ADR-006](adrs/ADR-006-interface-canal-lembrete.md)) | `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/` | worker |
 | Models Eloquent | Entidades, relacionamentos e criptografia dos campos | `app/Models/` | app, worker e scheduler |
 
-Outros dois comandos rodam à mão, sem agendamento: `relatorios:faltas`, que mostra a taxa de faltas por profissional, e `pacientes:criptografar`, que criptografa dados gravados antes da criptografia de campo.
+Os dois comandos manuais, fora do agendador, são: `relatorios:faltas`, que mostra a taxa de faltas por profissional, e `pacientes:criptografar`, que criptografa dados gravados antes da criptografia de campo.
 
 ## Fluxo de requisição
 
@@ -198,11 +199,11 @@ sequenceDiagram
     W->>B: grava lembrete_enviado_em
 ```
 
-A janela de 24 horas usa o fuso de cada clínica. O job leva só o id do agendamento e confere de novo se ele continua ativo e sem lembrete. Quando os dois canais falham, o job tenta de novo, até 3 vezes no total, com esperas crescentes. Depois disso, vai para a tabela `failed_jobs`. Como o agendamento continua sem lembrete, o comando enfileira um job novo quando a marca de 1 hora vence, até a hora da consulta.
+A janela de 24 horas usa o fuso de cada clínica. O job leva só o id do agendamento e confere de novo se ele continua ativo e sem lembrete. Quando todos os canais que atendem o paciente falham, ou quando nenhum o atende por falta de telefone, o job tenta de novo, até 3 vezes no total, com esperas crescentes. Depois disso, vai para a tabela `failed_jobs`. Como o agendamento continua sem lembrete, o comando enfileira um job novo quando a marca de 1 hora vence, até a hora da consulta.
 
 ### Cancelamento
 
-Toda mudança de status passa por `Agendamento::alterarStatus`, que dispara o evento `AgendamentoStatusAlterado`. Dois listeners rodam na mesma requisição, sem fila. Um registra a mudança no log. O outro, quando o novo status é cancelado, procura quem espera aquele dia e aquele profissional, marca `avisado_em` e escreve no log. Nenhuma mensagem sai para o paciente.
+Toda mudança de status passa por `Agendamento::alterarStatus`, que dispara o evento `AgendamentoStatusAlterado`. Dois listeners rodam na mesma requisição, sem fila. Um registra a mudança no log. O outro, quando o novo status é cancelado, procura quem espera aquele dia, com aquele profissional ou com qualquer um, marca `avisado_em` e escreve no log. Nenhuma mensagem sai para o paciente.
 
 ## Modelo de dados
 
@@ -263,9 +264,9 @@ As rotas ficam em `routes/api.php`, com a versão na URL ([ADR-007](adrs/ADR-007
 | `POST /api/v1/agendamentos` | Marca ou remarca | 201, 404, 409, 422 |
 | `DELETE /api/v1/agendamentos/{id}` | Cancela um agendamento do paciente | 204, 404 |
 
-Sem token válido, a resposta é 401. Acima do limite de requisições, é 429. Os códigos 401 e 422 dependem de o cliente enviar `Accept: application/json`. Sem esse cabeçalho, a aplicação redireciona (302). A clínica vem do paciente dono do token, e só o login informa o slug.
+Sem token válido, a resposta é 401. Acima do limite de requisições, é 429. O 401 e o 422 de validação dependem de o cliente enviar `Accept: application/json`. Sem esse cabeçalho, a aplicação redireciona (302). O 422 de credenciais inválidas e o de horário fora da agenda saem em JSON de qualquer forma. A clínica vem do paciente dono do token, e só o login informa o slug.
 
-A API não tem rota para listar profissionais ou serviços, e as duas rotas que precisam desses ids os recebem prontos. `Needs Input`: as fontes não dizem de onde o app os tira.
+A API não tem rota para listar profissionais ou serviços, e as duas rotas que precisam desses ids os recebem prontos. Cada agendamento que o paciente já tem traz os ids do seu profissional e do seu serviço (`app/Http/Resources/AgendamentoResource.php`), mas não os dos outros. `Needs Input`: as fontes não dizem de onde o app tira esses ids.
 
 ### Painel
 

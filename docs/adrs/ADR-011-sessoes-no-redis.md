@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2021-08-10
 - **Decisores:** Rafael Lima
-- **Relações:** depends on [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)
+- **Relações:** depends on [ADR-004](ADR-004-fila-no-redis-com-worker-dedicado.md); depends on [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)
 
 ## Contexto
 
@@ -15,11 +15,13 @@ No dia seguinte havia “gente sendo deslogada do nada” (`contexto/slack/arqui
 
 - **Guardar as sessões no Redis**, a opção escolhida (`contexto/slack/arquitetura.md`, 2021-08-10 11:06, Rafael Lima).
 - **Ficar com uma instância só.** Foi a medida imediata, e provisória: “tira a segunda instância por enquanto” (`contexto/slack/arquitetura.md`, 2021-08-10 10:50, Rafael Lima).
-- **Outras opções**, como guardar a sessão no PostgreSQL ou prender cada usuário a uma instância: Needs Input. Nenhuma aparece na conversa (`contexto/slack/arquitetura.md`, 2021-08-10 11:06, Rafael Lima).
+- **Outras opções:** Needs Input. Nenhuma aparece na conversa (`contexto/slack/arquitetura.md`, 2021-08-10 11:06, Rafael Lima).
 
 ## Decisão
 
-Guardar as sessões no Redis, compartilhado pelas instâncias, porque ele já existia: “a sessão vai pro Redis, que a gente já tem no ElastiCache”, o Redis gerenciado da AWS (`contexto/slack/arquitetura.md`, 2021-08-10 11:06, Rafael Lima).
+Guardar as sessões no Redis, compartilhado pelas instâncias: “a sessão vai pro Redis, que a gente já tem no ElastiCache”, o Redis gerenciado da AWS (`contexto/slack/arquitetura.md`, 2021-08-10 11:06, Rafael Lima).
+
+Esse Redis tinha entrado no sistema para a fila de lembretes, na [ADR-004](ADR-004-fila-no-redis-com-worker-dedicado.md) (`e4cf1d5`), e foi para o ElastiCache na [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md).
 
 ## Consequências
 
@@ -43,6 +45,7 @@ Guardar as sessões no Redis, compartilhado pelas instâncias, porque ele já ex
 
 ### Commits
 
+- `e4cf1d5` (2020-02-12): Redis entra no sistema, para a fila
 - `4e96d46` (2021-08-17): sessão e cache passam de arquivo para Redis
 
 ### Arquivos

@@ -793,3 +793,109 @@ O revisor comparou os blocos de prompt com o diário por script, abriu os commit
 - **Como apareceu:** o revisor comparou o diário com o README, que dizia que a conferência era da IA.
 - **Evidência:** a conferência nas fontes foi feita pela IA na conversa principal, antes de cada entrega. O que eu fiz foi aprovar as escolhas, revisar e fazer o merge.
 - **Correção:** as frases agora dizem que a IA conferiu. Uma frase da base de evidências tinha o mesmo problema.
+
+## T11: auditoria final (2026-12-22)
+
+Cinco subagentes, sem o contexto da conversa principal, refizeram o fluxo do avaliador ao mesmo tempo. Cada um recebeu um clone novo e completo do fork, o enunciado e só os critérios da sua parte.
+
+### Prompt
+
+```text
+fiz o merge da PR, pode seguir para a T11
+```
+
+### Prompts dos auditores
+
+A IA redigiu os pedidos. As regras comuns, em resumo:
+
+```text
+Para cada critério da sua parte, um a um, responda atende, não atende ou não dá para verificar, com
+evidência: comando e saída resumida, ou arquivo e linha. "Parece bom" não é evidência. [...]
+Seja rigoroso e tente reprovar. Mas só chame de "não atende" o que você confirmou abrindo a fonte.
+Não invente defeito para mostrar serviço: se está certo, diga que está certo.
+```
+
+A lista do avaliador não é divulgada. Por isso, o auditor do conteúdo montou a própria lista antes de ver as ADRs:
+
+```text
+Fase A, sem ver a entrega: trabalhe só [no commit do base]. Leia todos os rastros inteiros e percorra o
+histórico completo, abrindo os diffs relevantes. Monte e salve [...] a lista. Fase B: só depois de salvar
+a lista, abra [as ADRs] e compare. Não ajuste a lista para casar com a entrega; se mudar de ideia sobre
+um item, diga.
+```
+
+### Primeira rodada
+
+| Auditor | Critérios | Atende | Não atende |
+|---|---|---|---|
+| 1. Forma das ADRs e restrições | 7 | 7 | 0 |
+| 2. Conteúdo das ADRs | 5 | 4 | 1 |
+| 3. Índice e README | 8 | 8 | 0 |
+| 4. HLD | 3 | 3 | 0 |
+| 5. C4 | 3 | 3 | 0 |
+
+A lista do auditor 2 também tem 14 decisões, mas não as mesmas. Ela junta o SMS e a interface de canal, que aqui são a 005 e a 006, e inclui o evento `AgendamentoStatusAlterado`, a única sem ADR. É um caso que eu tinha aprovado como descarte no planejamento. Ele continua descartado, com a explicação ampliada no índice.
+
+A IA conferiu cada apontamento na fonte:
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | Faltava a relação da ADR-011 com a ADR-004 (reprovou o critério das relações) | Corrigido na ADR e no diagrama do índice. Ver abaixo |
+| 2 | HLD: o 422 dependeria sempre do cabeçalho `Accept` | Corrigido. Só o de validação depende |
+| 3 | HLD: condições do reenvio do lembrete e da lista de espera, e de onde o app tira os ids | Corrigidos |
+| 4 | HLD: o app do paciente faltava na tabela de sistemas externos | Acrescentado |
+| 5 | C3: comando manual desenhado como agendado | O componente virou "Comandos Artisan", no C3 e no HLD, e as setas dizem "comando manual" |
+| 6 | C3: a nota não dizia que um comando manual também usa o Hash do CPF | Corrigido |
+| 7 | C3: um limite para três containers | O limite agora diz "uma imagem, três containers" |
+| 8 | C2: a nota omitia o Sentry desligado e o HTTP sem TLS do ambiente local | Corrigido |
+| 9 | C3: duas setas com o mesmo rótulo, "Envia" | Cada uma diz o canal |
+| 10 | C2 e C3: algumas linhas passam sobre rótulos | Mantido. A posição é do PlantUML, e tudo continua legível |
+| 11 | ADR-006: o canal único foi trocado em 2023, e a ADR não dizia | Acrescentado, com link para a 014 |
+| 12 | ADRs 009, 011 e 012: exemplos de alternativas que nenhuma fonte cita, mesmo marcados `Needs Input` | Exemplos retirados |
+| 13 | ADR-011: “que a gente já tem” virou "porque ele já existia" | Ficou só a citação |
+| 14 | ADR-012: faltava dizer que o comando de conversão foi adaptado depois da unificação | Acrescentado ao `Needs Input` |
+| 15 | ADR-013: o filtro valeria em toda consulta, e em toda rota autenticada | Corrigido. Só com clínica definida, e não na rota de sair |
+| 16 | ADR-013: arquivo de código na lista de rastros | Movido para Arquivos |
+| 17 | README: a ADR-009 seria a que tem mais perguntas sem resposta | Corrigido. A 014 tem seis, e a 009, cinco |
+| 18 | README: link do PR da T10 e o que `cad4e26` remove | Corrigidos |
+| 19 | Índice: não apontava para o HLD | Link acrescentado |
+| 20 | O plano do microsserviço de agenda não aparece nos descartes | Mantido fora, pelo motivo registrado na T7 |
+
+### Segunda rodada
+
+Um auditor novo repetiu a parte 2, com uma lista feita de novo a partir das fontes. Os 5 critérios atendem, e as 14 decisões da lista dele têm ADR. Outro revisor conferiu todas as correções da primeira rodada. Não achou erro factual, e trouxe 6 imprecisões, 1 dúvida e 6 pontos de texto.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | O README dizia que nenhuma alternativa inventada foi achada, e a auditoria tinha retirado exemplos sem fonte | Corrigido |
+| 2 | HLD: o texto novo sobre os ids sugeria que as fontes explicam parte do caso | Corrigido |
+| 3 | HLD: faltava o paciente sem telefone nas tentativas do lembrete | Acrescentado |
+| 4 | C3: a nota se contradizia sobre onde os comandos rodam, e o limite dizia "container" | Corrigidos |
+| 5 | Base de evidências: ainda tinha os exemplos de alternativas, e faltava `827b1b7` na 012 | Corrigidos |
+| 6 | ADR-006: a mudança de 2023 estava na Decisão | Passou para as consequências |
+| 7 | README, C2 e este diário: frases ambíguas ou incompletas | Corrigidas |
+| 8 | C3: uma seta passa sobre o título do limite | Mantido. A posição é do PlantUML, e o título continua legível |
+| 9 | A 014 poderia declarar `amends` também com a 006 | Mantido `depends on`. A 006 decidiu a interface, e o WhatsApp “entrou como mais uma implementação do `CanalLembrete`” (`contexto/slack/geral.md`, 2023-09-12 10:05, Marcos Teixeira) |
+| 10 | 008 com 003 e 009 com 004 poderiam ter `relates to` | Mantido. As ADRs já se citam no texto, e o critério pede substituição, emenda e dependência |
+| 11 | ADR-010: não explicava a dependência da 009 | Acrescentado |
+| 12 | ADR-009: "no mesmo dia" era ambíguo | Corrigido |
+
+As correções desta segunda rodada não passaram por um terceiro revisor.
+
+Durante essa rodada, pedi também as imagens dos três diagramas, que ficaram em `docs/c4/`.
+
+### Erros da IA
+
+#### Deixou uma dependência fora do grafo desde o plano
+
+- **O que afirmou:** a ADR-011, das sessões no Redis, dependia só da migração para a AWS.
+- **Como apareceu:** o auditor do conteúdo montou as relações a partir das fontes, sem ver as nossas, e comparou.
+- **Evidência:** Rafael escreveu “usa a conexão que já existe” (`contexto/slack/arquitetura.md`, 2021-08-10 11:13, Rafael Lima). O Redis entrou no sistema em `e4cf1d5`, para a fila da ADR-004. A própria ADR-011 dizia que o Redis era o mesmo da fila.
+- **Correção:** a relação está nos metadados, no texto e no diagrama. As revisões anteriores partiam da lista de relações do plano, que já vinha sem ela.
+
+#### Generalizou uma regra da API
+
+- **O que afirmou:** no HLD, todo 422 virava redirecionamento sem o cabeçalho `Accept: application/json`.
+- **Como apareceu:** o auditor do HLD chamou a API sem o cabeçalho.
+- **Evidência:** `app/Http/Controllers/Api/V1/AuthController.php` e `app/Http/Controllers/Api/V1/AgendamentoController.php` devolvem dois desses 422 direto em JSON.
+- **Correção:** o HLD separa os casos.
