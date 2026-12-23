@@ -899,3 +899,15 @@ Durante essa rodada, pedi também as imagens dos três diagramas, que ficaram em
 - **Como apareceu:** o auditor do HLD chamou a API sem o cabeçalho.
 - **Evidência:** `app/Http/Controllers/Api/V1/AuthController.php` e `app/Http/Controllers/Api/V1/AgendamentoController.php` devolvem dois desses 422 direto em JSON.
 - **Correção:** o HLD separa os casos.
+
+## Depois da auditoria: enunciado no próprio repositório (2026-12-23)
+
+O README levava ao enunciado no repositório de origem. Pedi uma cópia local:
+
+```text
+O README está apontando para o enunciado no repositório de origem, mas prefiro que o enunciado seja
+copiado para um arquivo DESAFIO.md e o README.md apenas faça referência a esse arquivo sem depender
+do repositório original
+```
+
+O arquivo [DESAFIO.md](DESAFIO.md) é o `README.md` de `683762f`, sem alterações. Ele fica nesta pasta, e não na raiz, porque o desafio só aceita mudanças em `docs/adrs/`, `docs/HLD.md`, `docs/c4/` e `README.md`.
