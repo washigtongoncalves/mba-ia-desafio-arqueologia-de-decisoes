@@ -115,7 +115,10 @@ Data: 2020-02-12, a da conversa que fechou a escolha.
 - `e4cf1d5` (2020-02-12): serviços `redis` e `worker` no compose e o worker no supervisor da VPS
 - `2fb26b9` (2020-02-13): job `EnviarLembreteAgendamento` na fila `notificacoes`; a conexão padrão da fila passa a ser o Redis
 - `d79772d` (2020-02-17): `lembretes:enviar` vira `lembretes:enfileirar`, com `withoutOverlapping`
+- `6252025` (2020-02-19): tabela `failed_jobs`, no PostgreSQL. É dela que o `queue:retry` usado no incidente de 2022 lê os jobs que falharam
 - `8142e75` (2020-02-27): trava no cache contra o mesmo lembrete enfileirado duas vezes
+- `2187466` (2019-06-04): ponto de partida, lembrete por e-mail enviado dentro do comando
+- `83763e2` (2024-03-12): ajuste de tempo limite e tentativas, depois dos lembretes repetidos
 
 #### Arquivos
 
@@ -129,6 +132,7 @@ Data: 2020-02-12, a da conversa que fechou a escolha.
 
 - `contexto/slack/arquitetura.md` (2020-02-11 09:14, Marcos Teixeira), problema: “a Clínica Movimento ligou de novo reclamando que paciente recebeu o lembrete duas vezes, às vezes três”
 - `contexto/slack/arquitetura.md` (2020-02-11 09:16, Marcos Teixeira), causa: “a próxima execução começa antes da anterior acabar e as duas pegam os mesmos agendamentos”
+- `contexto/slack/arquitetura.md` (2020-02-11 09:22, Juliana Prado), causa da lentidão: “o envio é síncrono, uma conexão smtp por e-mail, e o smtp da VPS fica lento de tarde”
 - `contexto/slack/arquitetura.md` (2020-02-11 09:31, Juliana Prado), sobre só usar `withoutOverlapping`: “resolve a duplicação, não o tempo”
 - `contexto/slack/arquitetura.md` (2020-02-12 10:15, Rafael Lima), contra o driver database: “o worker fica fazendo polling e lock na tabela jobs o tempo todo, isso pesaria no Postgres, que já fica apertado na VPS de tarde”
 - `contexto/slack/arquitetura.md` (2020-02-12 10:16, Rafael Lima): “ainda tem a dúvida de em qual schema essa tabela ficaria”
@@ -156,6 +160,7 @@ Data: 2020-03-10, a da conversa. Emendada pela 014.
 
 - `8aad430` (2020-03-12): canal de SMS com chamada HTTP ao Twilio
 - `ecca671` (2020-03-16): SMS passa a ser o canal padrão
+- `13eb367` (2020-09-09): correção para telefone sem DDD
 
 #### Arquivos
 
@@ -167,15 +172,17 @@ Data: 2020-03-10, a da conversa. Emendada pela 014.
 - `contexto/slack/arquitetura.md` (2020-03-10 10:02, Helena Duarte), problema: “conversei com 6 clínicas essa semana e todas falam a mesma coisa: paciente não lê e-mail”
 - `contexto/slack/arquitetura.md` (2020-03-10 10:03, Helena Duarte): “a Odonto Vila Mariana mediu, faltas subiram pra 22% em fevereiro”
 - `contexto/slack/arquitetura.md` (2020-03-10 10:12, Marcos Teixeira), alternativa: “não dá pra continuar só no e-mail e melhorar o texto/horário?”
-- `contexto/slack/arquitetura.md` (2020-03-10 10:14, Helena Duarte), descarte: “o paciente não abre o e-mail, não é questão de horário”
+- `contexto/slack/arquitetura.md` (2020-03-10 10:14, Helena Duarte), descarte: “acho que não resolve. o paciente não abre o e-mail, não é questão de horário”
 - `contexto/slack/arquitetura.md` (2020-03-10 10:10, Juliana Prado), sobre o WhatsApp naquele momento: “whatsapp oficial hoje é bem burocrático. sms dá pra fazer rápido”
 - `contexto/slack/arquitetura.md` (2020-03-10 10:15, Rafael Lima), decisão: “ficar só no e-mail não resolve as faltas. vamos de SMS”
-- `contexto/slack/arquitetura.md` (2020-03-10 10:18, Rafael Lima), provedor: “olhei o Twilio, API simples e tem número brasileiro”
+- `contexto/slack/arquitetura.md` (2020-03-10 10:18, Rafael Lima), provedor: “provedor externo, não vou inventar nada. olhei o Twilio, API simples e tem número brasileiro”
 - `contexto/slack/geral.md` (2023-09-12 10:18, Rafael Lima), consequência vista depois: “é caro por mensagem e paciente lê muito menos que whatsapp”
 
 #### Lacunas
 
 - Se outros provedores de SMS foram comparados com o Twilio.
+- Quanto o SMS reduziu as faltas em relação ao e-mail. Os 22% de 2020 são de uma clínica, e os 18% de 2023 são do piloto do WhatsApp. Não são comparáveis.
+- O custo por mensagem. Em 2020-03-11 14:15, Marcos responde “uns centavos, te mando a planilha”, que não está no material.
 - Como o SMS foi ligado “nas 3 parceiras primeiro” (`contexto/slack/arquitetura.md`, 2020-03-16 11:45), se o canal era um só para todas as clínicas, definido no arquivo de ambiente.
 
 ### 006 Interface CanalLembrete entre o job e os provedores
@@ -187,6 +194,11 @@ Data: 2020-03-10, a mesma conversa da 005. É outra decisão: o SMS poderia ter 
 - `850b301` (2020-03-10): interface `CanalLembrete` e o e-mail como primeira implementação
 - `8aad430` (2020-03-12): o SMS entra como segunda implementação
 - `174d1ba` (2023-09-05): o WhatsApp entra como mais uma
+- `8e6ba6a` (2020-07-08): canal de log para desenvolvimento, também como implementação
+- `16d93d2` (2023-09-12): a interface ganha o método `aceita`, e todas as implementações mudam. O job não é tocado
+- `5b4aca3` (2023-12-05): remove o canal de e-mail
+
+O diff de `850b301` mostra um efeito que nenhuma conversa comenta: o job deixa de conferir se o paciente tem e-mail, o canal retorna sem enviar quando não há contato, e o job marca o lembrete como enviado mesmo assim. O SMS repete isso em `8aad430`.
 
 #### Arquivos
 

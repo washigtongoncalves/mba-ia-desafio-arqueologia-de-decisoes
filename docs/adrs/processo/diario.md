@@ -378,3 +378,77 @@ A base de evidências ganhou `47031f4`, `fd9a487`, `dd800dc` e a lacuna da 003.
 - **Como apareceu:** o revisor abriu o histórico do arquivo.
 - **Evidência:** a frase sobre o advogado já está em `fd9a487`, de 2019-06-14. O autor, Rafael, também estava na reunião, então a autoria não separa as duas fontes.
 - **Correção:** a preferência pela ata se apoia na data e em ela separar a recomendação da decisão.
+
+## T4: ADRs de 2020 (004 a 006)
+
+A escrita saiu da base de evidências, com os diffs dos commits citados abertos de novo. Dois fatos que a base não tinha apareceram nessa leitura:
+
+- em `850b301`, o job deixa de conferir se o paciente tem e-mail e marca o lembrete como enviado mesmo quando o canal não envia nada;
+- em `16d93d2`, a interface ganha um método e todas as implementações mudam, sem que o job mude.
+
+Os dois entraram na 006 como consequências vindas do código, com um `Needs Input` que diz que nenhuma conversa as comenta.
+
+A 005 recebe o link para a 014 na T6, quando a 014 existir.
+
+### Prompt
+
+```text
+Sim, pode começar a T4
+```
+
+### Revisão por subagente sem contexto
+
+O revisor recebeu a issue, os arquivos e o repositório. Prompt, resumido:
+
+```text
+Você é o revisor independente de uma entrega. Não participou da produção. [...]
+3. Confira frase por frase de cada ADR contra as fontes. Abra os diffs de todos os commits citados. Leia as
+conversas inteiras, não só a linha citada. Procure: motivo, alternativa ou consequência inventada [...];
+fala endurecida ou suavizada; citação cortada de modo a mudar o sentido; efeito que o código não produz [...]
+4. Procure o que falta: fato relevante nas fontes que a ADR deveria trazer e não traz.
+```
+
+Ele não achou motivo, alternativa nem decisão inventados. Trouxe 1 erro, 9 imprecisões ou omissões e 7 dúvidas. Conferi cada um nas fontes.
+
+| Nº | Apontamento | Destino |
+|---|---|---|
+| 1 | 006: e-mail “fora de uso desde `16d93d2`” | Corrigido. Ver abaixo |
+| 2 | 004: faltava a causa da lentidão | Fala da Juliana acrescentada |
+| 3 | 004: fim das duplicações apresentado como definitivo | Corrigido. Ver abaixo |
+| 4 | 004: ida para a AWS sem fonte, e faltava o destino do Redis | Fontes acrescentadas. A lacuna sobre o SQS continua |
+| 5 | 004: os jobs que falham vão para uma tabela, e não ficam no Redis | Corrigido, com `6252025` |
+| 6 | 004: fato de 2022 generalizado no presente | Corrigido. Ver abaixo |
+| 7 | 005: faltava o motivo para usar um provedor externo | Acrescentado |
+| 8 | 005: faltavam os 18% de faltas de 2023 | Acrescentados, com o motivo de não serem comparáveis aos 22% |
+| 9 | 004 e 005 contavam cada uma metade do incidente de 2024 | Uma aponta para a outra |
+| 10 | 006: “quase não mexemos no job” contra commits que não tocam no job | A diferença foi registrada |
+| D1 | 006: o canal por clínica é outra pergunta | Fica, como questão ligada à interface |
+| D2 | 006: a interface tem dois métodos, e o canal único é passado | Corrigido |
+| D3 | 005: fala da Helena sem o “acho que” | Corrigido. Ver abaixo |
+| D4 | 005: a clínica que mediu as faltas pode não ser uma das seis | Corrigido |
+| D5 | 005: não dizia por que depende da 006 | Acrescentado |
+| D6 | 004: diagnóstico de 2024 apresentado como fato | Atribuído ao Thiago. A dúvida do revisor sobre a causa técnica fica fora, porque nenhuma fonte do projeto a levanta |
+| D7 | Termos e pessoas sem explicação | Explicados na primeira menção |
+
+### Erros da IA
+
+#### Datou o fim do e-mail pelo commit errado
+
+- **O que afirmou:** que o canal de e-mail estava fora de uso desde setembro de 2023.
+- **Como apareceu:** o revisor comparou a 006 com o diff de `ecca671`, citado na 005.
+- **Evidência:** `ecca671` (2020-03-16) já troca o padrão para SMS. O que `16d93d2` tira, em 2023, é a possibilidade de escolher o e-mail.
+- **Correção:** a 006 traz os dois momentos.
+
+#### Generalizou o que as fontes dizem de um momento
+
+- **O que afirmou:** que as duplicações “pararam de ser relatadas”, e que o worker “continua consumindo a fila durante um deploy”.
+- **Como apareceu:** o revisor conferiu a data de cada fonte.
+- **Evidência:** a primeira se apoia numa mensagem do dia seguinte à entrada no ar (2020-02-18 09:05), e houve repetição em 2024. A segunda descreve o deploy de abril de 2022, e o postmortem lista uma ação para mudar isso.
+- **Correção:** as duas frases trazem a data do que descrevem.
+
+#### Cortou a ressalva de uma fala
+
+- **O que afirmou:** citou a Helena a partir de “o paciente não abre o e-mail”.
+- **Como apareceu:** o revisor leu a mensagem inteira.
+- **Evidência:** `contexto/slack/arquitetura.md`, 2020-03-10 10:14: “acho que não resolve. o paciente não abre o e-mail, não é questão de horário”.
+- **Correção:** a citação começa em “acho que não resolve”. O corte já vinha da base de evidências. É o mesmo tipo de erro da T3, uma fala que fica mais firme do que era.
