@@ -2,7 +2,7 @@
 
 A Horalis é um sistema de agendamento para clínicas, no ar desde 2019. As decisões de arquitetura que a moldaram nunca foram registradas. Este repositório as reconstrói a partir do código, do histórico do git e dos rastros que sobraram: atas, um e-mail, conversas do Slack, um documento de arquitetura e um postmortem. Também descreve como o sistema é hoje.
 
-É a minha entrega de um desafio do MBA em Engenharia de Software com IA da FullCycle. O [enunciado original](https://github.com/devfullcycle/mba-ia-desafio-arqueologia-de-decisoes/blob/683762ff17c93179b597bb06c703a80d82d82d06/README.md) está no repositório base.
+É a minha entrega de um desafio do MBA em Engenharia de Software com IA da FullCycle. O enunciado está em [DESAFIO.md](docs/adrs/processo/DESAFIO.md), numa cópia sem alterações.
 
 A entrega tem três partes:
 
