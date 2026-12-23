@@ -68,7 +68,7 @@ Data: 2019-04-02, a da ata.
 
 #### Lacunas
 
-- Por que o microsserviço da agenda, previsto para 2020, não foi feito. O código continua num monólito.
+- Por que o microsserviço da agenda, previsto para 2020, não foi feito. O código continua num monólito. É um plano posterior, escrito em `fd9a487` (2019-06-14), e não parte da decisão: não entra na ADR.
 
 ### 003 Um schema do PostgreSQL por clínica
 
@@ -79,6 +79,7 @@ Data: 2019-04-02, a da ata. Substituída pela 013.
 - `3b304c1` (2019-05-06): tabela `tenants` com a coluna `schema`
 - `7a4da6a` (2019-05-08): migrations da clínica em pasta própria e troca do `search_path` no middleware
 - `797ec44` (2019-05-10): comando `tenants:migrate`
+- `47031f4` (2019-05-17): comando `tenants:criar`, que cria a clínica, o schema e o usuário admin
 - `827b1b7` (2022-06-28): remoção do modelo
 
 #### Arquivos
@@ -99,7 +100,11 @@ Data: 2019-04-02, a da ata. Substituída pela 013.
 
 #### Divergências
 
-- `docs/ARQUITETURA.md` atribui o modelo ao advogado: “Essa foi a orientação do advogado da empresa.” Pela ata, ele pediu o isolamento mais forte que fosse viável, e o schema por clínica foi a forma decidida na reunião. A ata é a fonte mais próxima da decisão.
+- `docs/ARQUITETURA.md` atribui o modelo ao advogado: “Essa foi a orientação do advogado da empresa.” Pela ata, ele pediu o isolamento mais forte que fosse viável, e o schema por clínica foi a forma decidida na reunião. A ata é a fonte mais próxima da decisão. A frase do outro documento já está na primeira versão, `fd9a487` (2019-06-14); `dd800dc` (2019-07-03) só acrescenta comandos e muda a data.
+
+#### Lacunas
+
+- Se um banco por clínica foi considerado em 2019. A opção só aparece na ata de 2022-05-20.
 
 ### 004 Fila no Redis com worker dedicado
 
