@@ -64,6 +64,8 @@ flowchart LR
     scheduler -.->|erros| sentry
 ```
 
+O mesmo sistema está desenhado em três níveis do modelo C4: [contexto](c4/horalis-c1.puml), [containers](c4/horalis-c2.puml) e [componentes](c4/horalis-c3.puml).
+
 ### Containers
 
 | Container | Tecnologia | Papel |
