@@ -197,8 +197,13 @@ class Verificador:
             elif '#' in link and destino.suffix == '.md':
                 ancora = link.split('#')[1]
                 corpo = sem_cercas(destino.read_text())
-                slugs = {re.sub(r'[^\w\- ]', '', re.sub(r'\]\([^)]*\)', '', t).lower()).strip().replace(' ', '-')
-                         for t in re.findall(r'^#+ (.+)$', corpo, re.M)}
+                slugs = {}
+                for t in re.findall(r'^#+ (.+)$', corpo, re.M):
+                    slug = re.sub(r'[^\w\- ]', '', re.sub(r'\]\([^)]*\)', '', t).lower()).strip().replace(' ', '-')
+                    # título repetido: o GitHub acrescenta -1, -2...
+                    vezes = slugs[slug] = slugs.get(slug, -1) + 1
+                    if vezes:
+                        slugs[f'{slug}-{vezes}'] = 0
                 if ancora not in slugs:
                     self.erro(nome, f'âncora inexistente: {link}')
 
@@ -846,6 +851,8 @@ def rodar_casos(origem, parte, partes):
             ('descartado sem os 3 Es', trocar(IND, '```mermaid', '## Candidatos descartados\n- Pint (`d179407`)\n\n```mermaid'), 'descartado sem justificativa pelos 3 Es'),
             ('README com exemplo falso declarado', gravar('README.md', '# P\n<!-- exemplo-falso: abc1234 -->\nA IA citou `abc1234`.\n```\na\n```\n```\nb\n```\n'), None),
             ('README com hash falso não declarado', gravar('README.md', '# P\nVer `abc1234`.\n```\na\n```\n```\nb\n```\n'), 'hash inexistente no histórico: abc1234'),
+            ('âncora de título repetido', gravar('README.md', '# P\n## A\n## A\n[segundo](#a-1)' + '\n```\na\n```\n```\nb\n```\n'), None),
+            ('âncora de repetição que não existe', gravar('README.md', '# P\n## A\n[segundo](#a-1)' + '\n```\na\n```\n```\nb\n```\n'), 'âncora inexistente: #a-1'),
             ('README sem prompts', gravar('README.md', '# P\noi\n'), 'menos de 2 blocos de código'),
             ('HLD oco', gravar('docs/HLD.md', 'oi\n'), 'seção ausente ou vazia: fluxo de requisição'),
             ('HLD completo no mínimo passa', gravar('docs/HLD.md', HLD), None),

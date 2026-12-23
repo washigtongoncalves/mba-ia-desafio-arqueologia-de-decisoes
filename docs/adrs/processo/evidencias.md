@@ -555,5 +555,5 @@ Avaliados pela regra dos 3 Es: **estrutural** (muda como o sistema é construíd
 
 ## Rastros sem código correspondente
 
-- `contexto/slack/arquitetura.md` (2021-11-03 15:30, Beatriz Nogueira): “alguém revisa o PR de push notification do app? toca só na api”. Não há código de push em nenhum commit que eu tenha encontrado. Não vira ADR.
+- `contexto/slack/arquitetura.md` (2021-11-03 15:30, Beatriz Nogueira): “alguém revisa o PR de push notification do app? toca só na api”. Nenhum commit encontrado tem código de push. Não vira ADR.
 - O MinIO citado em `contexto/slack/arquitetura.md` (2021-08-10 11:12) foi trocado pelo S3Mock em `23ac85a`. Só afeta o ambiente local.
